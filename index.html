@@ -2,790 +2,1171 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Cita con vuelta: ir al especialista a otra isla y volver a casa el mismo día. Prototipo de Simon Bodenhagen (ULL).">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cita con vuelta</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<script>
+document.documentElement.classList.add('js');
+if (new URLSearchParams(location.search).has('sin-importes')) document.documentElement.classList.add('sin');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Tres páginas por hash: #problema, #propuesta, #demo. Sin JS se ven las tres seguidas. */
-:root {
-  --page: #f7f5f0; --surface: #ffffff; --ink: #1d2329; --muted: #585f66;
-  --line: #e3ded3; --line-strong: #8a8f93;
-  --accent: #0b5c7a; --on-accent: #ffffff; --accent-hover: #084a63; --accent-tint: #e3eef2;
-  --ok: #2f7d4f; --ok-ink: #24663f; --ok-tint: #e4f0e8;
-  --no-ink: #a5321f; --no-block: #b83a26; --on-no: #ffffff; --no-tint: #f9e6e0;
-  --neutral-ink: #3f4850; --neutral-tint: #ece9e2; --focus: #1d2329;
-  color-scheme: light;
+:root{
+  --marino:#003366; --azul:#0f5b95; --amarillo:#ffdf61; --rosa:#ff9292; --verde:#1f8a4c;
+  --linea:#c4d0dc; --fondo:#f7f8f3; --tinta:#1d2f45; --suave:#4d6176; --claro:#e2e8ee; --verde-t:#176b3a;
+  --disp:"Sofia Sans Semi Condensed","Arial Narrow",sans-serif;
+  --text:"Sofia Sans",Arial,sans-serif;
+  --gut:56px; --nx:22px;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --page: #12171b; --surface: #1b2227; --ink: #e8e6e1; --muted: #a9b1b6;
-  --line: #2f383e; --line-strong: #737d83;
-  --accent: #7fc0d8; --on-accent: #0a1a20; --accent-hover: #a0d2e4; --accent-tint: #163543;
-  --ok: #6fc28f; --ok-ink: #8fd3a8; --ok-tint: #17301f;
-  --no-ink: #f39a87; --no-block: #9a3626; --on-no: #ffffff; --no-tint: #3a1e18;
-  --neutral-ink: #cdd2d4; --neutral-tint: #262e33; --focus: #e8e6e1;
-  color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --page: #12171b; --surface: #1b2227; --ink: #e8e6e1; --muted: #a9b1b6;
-  --line: #2f383e; --line-strong: #737d83;
-  --accent: #7fc0d8; --on-accent: #0a1a20; --accent-hover: #a0d2e4; --accent-tint: #163543;
-  --ok: #6fc28f; --ok-ink: #8fd3a8; --ok-tint: #17301f;
-  --no-ink: #f39a87; --no-block: #9a3626; --on-no: #ffffff; --no-tint: #3a1e18;
-  --neutral-ink: #cdd2d4; --neutral-tint: #262e33; --focus: #e8e6e1;
-  color-scheme: dark;
-}
+*{box-sizing:border-box;margin:0}
+html{background:var(--fondo);scrollbar-color:var(--azul) var(--claro)}
+body{background:var(--fondo);color:var(--tinta);font:400 1.125rem/1.45 var(--text);overflow-x:clip}
+::selection{background:var(--amarillo);color:var(--marino)}
+.sin .con-imp{display:none!important}
+html:not(.sin) .sin-imp{display:none!important}
 
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0; background: var(--page); color: var(--ink);
-  font-family: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  font-size: 17px; line-height: 26px; -webkit-text-size-adjust: 100%;
-}
-h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
-ol, ul { padding: 0; list-style: none; }
-.num, .vt-t, .slot-t, .fig-v, .tm, .sum, .conn-line b, .ref, .big-n { font-variant-numeric: tabular-nums; }
-a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { color: var(--accent-hover); text-decoration-thickness: 3px; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-[tabindex="-1"]:focus { outline: none; }
-.sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
-.flip { transform: scaleX(-1); }
-.muted { color: var(--muted); }
-.small { font-size: 14px; line-height: 20px; }
-.prose { max-width: 680px; }
-.mt1 { margin-top: 4px; } .mt2 { margin-top: 8px; } .mt3 { margin-top: 16px; } .mt4 { margin-top: 24px; }
+/* Faden */
+#hilo{position:absolute;inset:0 auto auto 0;pointer-events:none;overflow:visible;z-index:1}
+#hilo path{fill:none;stroke:var(--marino);stroke-width:1.6;stroke-linecap:round}
+#hilo path.c-rosa{stroke:var(--rosa);stroke-width:2.6}
+#hilo path.c-verde{stroke:var(--verde);stroke-width:2.2}
+#hilo circle{fill:var(--amarillo);stroke:var(--marino);stroke-width:1.6}
 
-.wrap {
-  max-width: 1100px; margin-inline: auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-
-/* Kopf mit Schrittanzeige */
-.site-head { background: var(--surface); border-bottom: 1px solid var(--line); }
-.site-head .wrap { display: flex; flex-wrap: wrap; align-items: center; column-gap: 32px; }
-.brand { display: flex; align-items: center; gap: 8px; padding-block: 16px 0; }
-.brand a { font-size: 19px; line-height: 28px; font-weight: 700; color: var(--ink); text-decoration: none; }
-.brand a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-.site-nav { flex-basis: 100%; }
-.site-nav ul { display: flex; gap: 16px; }
-.site-nav a { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 16px; line-height: 24px; color: var(--ink); text-decoration: none; }
-.site-nav a:hover .nl { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.nn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); font-size: 14px; line-height: 1; font-weight: 700; flex: none; }
-.site-nav a[aria-current="page"] { font-weight: 600; }
-.site-nav a[aria-current="page"] .nn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-@media (max-width: 639px) {
-  /* Mobil: nur der aktive Schritt mit Namen, die anderen als Ziffer (Name bleibt für Screenreader). */
-  .site-nav a:not([aria-current="page"]) .nl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-
-/* Tags */
-.tag { display: inline-block; font-size: 14px; line-height: 20px; font-weight: 600; padding: 2px 8px; border-radius: 2px; }
-.tag-ok { color: var(--ok-ink); background: var(--ok-tint); }
-.tag-neutral { color: var(--neutral-ink); background: var(--neutral-tint); }
-.chip { display: inline-block; border: 1px solid var(--ink); border-radius: 2px; font-size: 14px; line-height: 20px; font-weight: 600; padding: 0 8px; }
+main{position:relative;padding:0 16px 0 var(--gut)}
+.row{position:relative;max-width:36rem}
+.nodo{position:absolute;left:calc(var(--nx) - var(--gut));bottom:0;width:11px;height:11px;margin:0 0 -5.5px -5.5px;
+  border:1.6px solid var(--marino);border-radius:50%;background:var(--fondo);z-index:2;transition:background-color .3s}
+.nodo.on{background:var(--amarillo)}
+.nodo.r{border-color:var(--rosa)} .nodo.r.on{background:var(--rosa)}
+.nodo.v{border-color:var(--verde)} .nodo.v.on{background:var(--verde)}
+.nodo.x{visibility:hidden}
+.nodo.t{top:14svh;bottom:auto}
+html:not(.js) .nodo{display:none}
 
 /* Typo */
-.page { padding-block: 32px 64px; }
-h1 { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px; max-width: 24ch; text-wrap: balance; }
-.lead { font-size: 19px; line-height: 28px; margin-top: 16px; max-width: 680px; text-wrap: pretty; }
-.byline { margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--muted); }
-h2 { font-size: 22px; line-height: 28px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-h3 { font-size: 17px; line-height: 26px; font-weight: 600; }
-.blk { margin-top: 48px; }
-.step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-tint); color: var(--accent); font-size: 16px; line-height: 1; font-weight: 700; flex: none; }
+.big{font:700 clamp(2rem,9vw,3.25rem)/1.02 var(--disp);color:var(--marino);text-wrap:balance}
+.palabra{font:800 clamp(3rem,14vw,6rem)/.95 var(--disp);color:var(--marino);letter-spacing:-.01em;text-wrap:balance}
+.num{font:800 clamp(4.5rem,22vw,9rem)/1 var(--disp);color:var(--marino);font-variant-numeric:tabular-nums}
+.num.m{font-size:clamp(3rem,13.5vw,6rem)}
+.lead{font-size:1.2rem;max-width:30ch;margin-top:.55rem;text-wrap:pretty}
+.peq{font:600 1rem/1.35 var(--text);color:var(--suave);margin-top:.6rem;max-width:40ch}
+.fuente{font:400 1rem/1.35 var(--text);color:var(--azul);margin-top:.9rem;max-width:46ch;text-wrap:pretty}
+.etiqueta{display:inline-block;margin-top:.9rem;font:600 1rem/1.1 var(--text);color:var(--suave);border:1px solid var(--linea);padding:4px 7px}
+.cita{font:700 clamp(1.9rem,8.4vw,3.4rem)/1.08 var(--disp);color:var(--marino);text-wrap:balance;max-width:20ch}
+.dib{fill:none;stroke:var(--marino);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;overflow:visible}
+.dib .ac{fill:var(--amarillo)}
 
-/* Senkrechter Plan (mobil, und Quelle für Screenreader) */
-.vt { --vt-bg: var(--page); font-size: 16px; line-height: 24px; }
-.vt-day { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); padding-block: 8px; }
-.vt-row { display: grid; grid-template-columns: 48px 24px minmax(0, 1fr); column-gap: 8px; }
-.vt-t { text-align: right; font-weight: 700; }
-.vt-rail { position: relative; }
-.vt-rail::before { content: ""; position: absolute; left: 11px; width: 2px; top: 12px; bottom: -12px; background: var(--line-strong); }
-.is-wait .vt-rail::before { background: repeating-linear-gradient(to bottom, var(--line-strong) 0 4px, transparent 4px 8px); }
-.is-last .vt-rail::before { display: none; }
-.vt-rail::after { content: ""; position: absolute; left: 7px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--vt-bg); border: 2px solid var(--line-strong); }
-.is-fly .vt-rail::after { background: var(--accent); border-color: var(--accent); }
-.is-cita .vt-rail::after { background: var(--ink); border-color: var(--ink); }
-.is-end .vt-rail::after { border-color: var(--ink); }
-.vt-c { display: flex; gap: 8px; align-items: flex-start; padding-bottom: 16px; min-width: 0; }
-.vt-c .ic { margin-top: 2px; color: var(--muted); }
-.is-wait .vt-c { color: var(--muted); }
-.vt-night { display: flex; align-items: center; gap: 8px; background: var(--no-block); color: var(--on-no); padding: 8px 16px; margin-block: 8px 16px; border-radius: 4px; font-weight: 600; }
+/* Zählwerk */
+.odo{display:inline-flex;align-items:flex-start}
+.odo .d{display:inline-block;height:1em;overflow:hidden;line-height:1}
+.odo .s{display:block}
+.odo .s span{display:block;height:1em;line-height:1}
+.odo .sep{display:inline-block;line-height:1;white-space:pre}
 
-/* Seite 1: Vergleich */
-.scen + .scen { margin-top: 32px; }
-.sc-p { margin-top: 4px; max-width: 680px; }
-.tl-row { margin-top: 16px; }
-.lane { display: none; }
-.tl-cost { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
-.tl-cost .k { font-size: 16px; line-height: 24px; color: var(--muted); flex-basis: 100%; }
-.sum { font-size: 32px; line-height: 40px; font-weight: 700; }
-.sum.no { color: var(--no-ink); }
-.sum.ok { color: var(--ok-ink); }
-.legend { display: none; }
-.result { margin-top: 32px; border-top: 2px solid var(--ink); padding-top: 24px; }
-.result-big { font-size: 28px; line-height: 34px; font-weight: 600; max-width: 22ch; text-wrap: balance; }
-.result-big .num { font-weight: 700; color: var(--ok-ink); }
-.fly { background: var(--accent); color: var(--on-accent); }
-.cita { background: var(--ink); color: var(--surface); }
-.wait { border: 1px solid var(--line-strong); background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 7px); }
-.night { background: var(--no-block); color: var(--on-no); }
-.sw { display: inline-block; width: 24px; height: 12px; border-radius: 2px; }
+/* Stationen */
+.st{min-height:92svh;display:flex;flex-direction:column;justify-content:center;gap:1.6rem;padding:8vh 0}
+.kopf{padding:24vh 0 10vh}
+.st.k{min-height:68svh;padding-block:4vh}
+.kopf h1{font:800 clamp(3.2rem,15vw,6rem)/.92 var(--disp);color:var(--marino);letter-spacing:-.02em;text-wrap:balance}
+.kopf .lead{font:600 clamp(1.3rem,5vw,1.7rem)/1.25 var(--text);color:var(--tinta);margin-top:1rem}
+.kopf .intro{font:400 clamp(1.1rem,3.6vw,1.3rem)/1.4 var(--text);color:var(--tinta);margin-top:1.1rem;max-width:38ch;text-wrap:pretty}
+.kopf .peq{margin-top:1.4rem;color:var(--marino);font-weight:700}
 
-@media (min-width: 640px) {
-  .vt-src { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  .lane { display: grid; grid-template-columns: minmax(0, 4fr) 24px minmax(0, 12fr); }
-  .part { position: relative; height: 100px; --o: 360; --r: 720; }
-  .part-lun { --o: 0; --r: 100; }
-  .day { position: absolute; left: 0; top: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .cut { position: relative; }
-  .cut::before { content: ""; position: absolute; top: 61px; left: 3px; right: 3px; border-top: 2px dashed var(--line-strong); }
-  .seg { position: absolute; top: 48px; height: 28px; border-radius: 4px; display: flex; align-items: center; gap: 4px; padding-inline: 8px; overflow: hidden; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600;
-    left: calc((var(--s) - var(--o)) / var(--r) * 100%); width: calc((var(--e) - var(--s)) / var(--r) * 100% - 2px); }
-  .seg .ic { width: 16px; height: 16px; }
-  .seg.to-r { border-top-right-radius: 0; border-bottom-right-radius: 0; width: calc((var(--e) - var(--s)) / var(--r) * 100%); }
-  .seg.from-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-  .lbl, .tm, .endm, .home { position: absolute; font-size: 14px; line-height: 20px; white-space: nowrap; left: calc((var(--s) - var(--o)) / var(--r) * 100%); }
-  .lbl { top: 24px; font-weight: 600; }
-  .tm { top: 80px; color: var(--muted); }
-  .endm { top: 52px; left: calc((var(--e) - var(--o)) / var(--r) * 100% + 8px); font-weight: 600; }
-  .home { top: 52px; left: 0; color: var(--muted); }
-  .tl-cost { margin-top: 0; }
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 24px; font-size: 14px; line-height: 20px; color: var(--muted); }
-  .legend li { display: flex; align-items: center; gap: 8px; }
-  .result-big { font-size: 40px; line-height: 46px; }
+.persona{flex-direction:row;align-items:flex-end;gap:1.2rem;flex-wrap:wrap;justify-content:flex-start;align-content:center}
+.carmen{width:118px}
+.casa{width:86px}
+.movil{width:74px}
+
+/* sticky Momente */
+.pin{position:relative}
+.stage{position:sticky;top:0;height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:6svh 0 15svh;gap:1rem;overflow:hidden}
+.stage > .vis{align-self:center;min-width:0}
+.txts{display:grid;align-items:end}
+.txts > [data-s]{grid-area:1/1}
+.track{margin-top:-100svh}
+.step{height:78svh}
+.step:last-child{height:118svh}
+.js .txts > [data-s]{opacity:0}
+.js .txts > [data-s].act{opacity:1}
+html:not(.js) .stage{position:static;height:auto}
+html:not(.js) .track{display:none}
+html:not(.js) .txts{gap:2rem}
+html:not(.js) .txts > [data-s]{grid-area:auto}
+html:not(.js) .cab{gap:2rem}
+html:not(.js) .cab > [data-s]{grid-area:auto}
+html:not(.js) .hoja .pag.m{display:none}
+
+/* 04 Flugzeuge */
+.vuelos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:34rem}
+.av{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.av .dib{width:100%;max-width:64px}
+.av b{font:700 1rem/1 var(--text);color:var(--marino);font-variant-numeric:tabular-nums}
+.av::after{content:"";position:absolute;left:-4%;right:-4%;top:42%;height:3px;background:var(--rosa);rotate:-14deg;scale:0 1;transform-origin:left}
+.av.ok b{background:var(--amarillo);padding:2px 3px}
+.ruta{display:flex;align-items:center;gap:0;margin-top:1.6rem;max-width:34rem}
+.ruta .bus{flex:none;font:700 1rem/1 var(--text);color:var(--marino);border:1.6px solid var(--marino);border-radius:8px;padding:6px 8px 5px;background:var(--fondo)}
+.ruta .tr{flex:1;height:0;border-top:1.6px dashed var(--marino);min-width:10px}
+.ruta .fin{flex:none;font:600 1rem/1.15 var(--text);color:var(--suave);text-align:right;padding-left:6px}
+.parada{display:flex;align-items:flex-end;gap:12px;margin-top:1rem}
+.parada .dib{width:52px}
+
+/* Zeitstrahl allgemein */
+.eje{position:relative;height:1.4rem;font:600 1rem/1 var(--text);color:var(--suave)}
+.eje span{position:absolute;left:var(--x);translate:-50% 0;white-space:nowrap}
+.eje span:first-child{translate:0}
+.eje span:last-child{translate:-100% 0}
+
+/* 05 Lücke */
+.hueco{position:relative;max-width:34rem;padding-top:2.2rem}
+.hueco .base{position:relative;height:40px;border-bottom:1.6px solid var(--marino)}
+.hueco .area{position:absolute;left:25%;width:55%;top:6px;bottom:0;background:var(--rosa);transform-origin:left;display:flex;align-items:center;justify-content:center;font:800 1.15rem/1 var(--disp);color:var(--marino)}
+.hueco .mk{position:absolute;bottom:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:1.6px solid var(--marino);background:var(--fondo)}
+.hueco .mk.a{left:25%;background:var(--amarillo)}
+.hueco .mk.b{left:80%;background:var(--marino)}
+.hueco .tag{position:absolute;top:0;font:700 1rem/1 var(--text);color:var(--marino);translate:-50% 0;white-space:nowrap}
+.hueco .eje{margin-top:.7rem}
+
+/* 06 Vortag */
+.vortag{flex-direction:row;align-items:center;flex-wrap:wrap;gap:1.4rem;justify-content:flex-start;align-content:center}
+.lazo{position:absolute;left:calc(var(--nx) - var(--gut) - 34px);bottom:0;width:68px;height:240px;overflow:visible}
+.lazo path{fill:none;stroke:var(--rosa);stroke-width:2.6;stroke-linecap:round}
+.hoja{position:relative;width:136px;height:150px;perspective:600px;flex:none}
+.hoja .pag{position:absolute;inset:0;border:1.6px solid var(--marino);background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;transform-origin:top}
+.hoja .pag::before{content:"";position:absolute;top:0;left:0;right:0;height:26px;border-bottom:1.6px solid var(--marino)}
+.hoja .pag.l::before{background:var(--rosa)}
+.hoja .pag.m::before{background:var(--claro)}
+.hoja small{font:600 1rem/1 var(--text);color:var(--suave);margin-top:18px}
+.hoja b{font:800 3.6rem/1 var(--disp);color:var(--marino)}
+.hoja .m{z-index:1}
+
+/* 07 Nacht */
+.noche{background:var(--marino);color:var(--fondo);margin-left:calc(-1 * var(--gut));margin-right:-16px;padding:16vh 16px 16vh var(--gut);max-width:none;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:2rem}
+.noche .dib{stroke:var(--fondo)}
+.noche .escena{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;max-width:36rem}
+.noche .cama{width:min(58%,260px)}
+.noche .casa{width:min(30%,120px)}
+.noche .casa .vent{fill:none}
+.tres{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;align-items:flex-end}
+.tres > div{display:flex;flex-direction:column}
+.tres .n{font:800 clamp(3.6rem,17vw,7rem)/1 var(--disp);font-variant-numeric:tabular-nums}
+.tres .u{font:700 clamp(1.3rem,5.5vw,1.8rem)/1 var(--disp)}
+.tres .dot{font:800 clamp(2rem,8vw,3rem)/1 var(--disp);padding-bottom:1.9rem;opacity:.6}
+.noche .tres{color:var(--fondo)}
+.noche .lead{font-size:1.25rem;color:var(--fondo)}
+.noche .fuente{color:#b9cde3}
+.noche .nodo{left:var(--nx)}
+
+/* 08 Belege */
+.tickets{position:relative;width:200px;height:150px}
+.tickets .tk{position:absolute;left:var(--l);top:var(--t);width:92px;height:118px;border:1.6px solid var(--marino);background:var(--fondo);rotate:var(--r);padding:12px 10px;display:flex;flex-direction:column;gap:8px}
+.tickets .tk b{font:700 1rem/1 var(--text);color:var(--marino)}
+.tickets .tk i{display:block;height:0;border-top:1.6px solid var(--linea)}
+.tickets .tk i:nth-child(3){width:60%}
+
+/* 09 Umfrage */
+.siete{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:44rem;padding:10px 4px;transition:background-color .5s}
+.p7{display:flex;flex-direction:column;align-items:center}
+.p7 .slot{position:relative;width:34px;height:34px}
+.p7 .ic{position:absolute;inset:0;opacity:0}
+.p7 .ic svg{width:100%;height:100%;fill:none;stroke:var(--marino);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.p7 .cuerpo{width:32px;height:50px;fill:none;stroke:var(--marino);stroke-width:1.6;margin:4px 0}
+.ic .tacha{stroke:var(--rosa);stroke-width:3}
+.ic.ok svg{stroke:var(--verde)}
+.ic.ok svg path.f{fill:var(--verde)}
+.pin.at-0 .ic.s0,.pin.at-1 .ic.s1,.pin.at-2 .ic.s2,.pin.at-3 .ic.s3,.pin.at-4 .ic.s4,.pin.at-5 .ic.s5{opacity:1}
+.ic.s5 svg{stroke:var(--rosa)}
+.pin.at-2 .siete{background:var(--marino)}
+.pin.at-2 .p7 .cuerpo,.pin.at-2 .p7 .ic svg{stroke:var(--fondo)}
+#m09.at-6 .siete{opacity:.18}
+.encabezado{font:700 clamp(1.7rem,7.4vw,2.9rem)/1.05 var(--disp);color:var(--marino);text-wrap:balance;max-width:22ch}
+.num-de{font:800 clamp(4rem,19vw,8rem)/1 var(--disp);color:var(--marino);font-variant-numeric:tabular-nums}
+
+/* 10 Masa */
+#masa{display:block;width:100%;height:min(40svh,360px)}
+
+/* Akt 3 Karte */
+.carta{position:relative;width:100%;max-width:54rem}
+.carta .q{font:600 1rem/1.3 var(--text);color:var(--suave);margin-bottom:.5rem;max-width:44ch}
+.plano{position:relative;padding-bottom:1.7rem}
+.banda{position:absolute;top:1.4rem;bottom:0;left:12.5%;width:25%;background:var(--amarillo);transform-origin:top}
+.rayado{position:absolute;top:1.4rem;bottom:0;left:12.5%;width:20%;transform-origin:left;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2l4-4M0 8l8-8M6 10l4-4' stroke='%23ff9292' stroke-width='2.4'/%3E%3C/svg%3E")}
+.rejilla{position:absolute;top:1.4rem;bottom:0;left:0;right:0;pointer-events:none}
+.rejilla i{position:absolute;top:0;bottom:0;left:var(--x);border-left:1px dotted var(--linea)}
+.filas{position:relative;display:grid;gap:.15rem;padding-top:.4rem}
+.fila{position:relative;padding:.3rem 0 .35rem}
+.fila .nm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .6rem;font:600 1rem/1.25 var(--text);color:var(--tinta);margin-bottom:3px;position:relative}
+.fila .nm em{font-style:normal;font-weight:700;color:var(--marino);font-variant-numeric:tabular-nums}
+.pista{position:relative;height:14px;border-bottom:1px solid var(--linea)}
+.barra{position:absolute;left:var(--a);width:var(--w);top:0;bottom:0;background:var(--verde);transform-origin:left;box-sizing:border-box}
+.recorte{position:absolute;left:var(--r1);width:var(--rw);top:0;bottom:0;opacity:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2l4-4M0 8l8-8M6 10l4-4' stroke='%23ff9292' stroke-width='2.4'/%3E%3C/svg%3E")}
+.bus-pt{position:absolute;top:50%;left:var(--x);width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--marino);border:1.6px solid var(--fondo)}
+.bus-pt.h{background:var(--fondo);border:1.6px dashed var(--marino)}
+.zeiger{position:absolute;top:1.1rem;bottom:0;left:var(--p,12.5%);border-left:2px solid var(--marino);z-index:2}
+.zeiger b{position:absolute;top:calc(100% + 4px);left:0;translate:-50% 0;white-space:nowrap;background:var(--marino);color:var(--fondo);font:700 1rem/1 var(--text);padding:3px 6px;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font:700 1rem/1 var(--text);color:var(--marino);border:1.6px solid var(--marino);padding:5px 8px 4px;background:var(--fondo)}
+.chips{display:flex;gap:6px;min-height:2rem;margin-bottom:.4rem}
+.chips .chip{opacity:0}
+#m11.at-6 .chips .sab,#m11.at-7 .chips .dos{opacity:1}
+
+.js .fila{opacity:0}
+.pin.st-1 .fila[data-r="1"],.pin.st-2 .fila[data-r="2"],.pin.st-3 .fila[data-r="3"],.pin.st-4 .fila[data-r="4"],.pin.st-5 .fila[data-r="5"]{opacity:1}
+.js .barra{scale:0 1}
+.pin.st-1 .fila[data-r="1"] .barra,.pin.st-2 .fila[data-r="2"] .barra,.pin.st-3 .fila[data-r="3"] .barra,.pin.st-4 .fila[data-r="4"] .barra,.pin.st-5 .fila[data-r="5"] .barra{scale:1 1}
+#m11:not(.at-8) .zeiger{opacity:0}
+.js .rayado{scale:0 1}
+.carta.rot .rayado{scale:1 1}
+#m11:not(.at-8) .rayado{scale:0 1}
+#m11.at-8 .filas .fila:not(.in){opacity:.35}
+#m11 .f15{opacity:0}
+#m11:is(.at-1,.at-2,.at-3,.at-4,.at-5,.at-6,.at-7) .f15{opacity:1}
+.fila .t2,.fila .t3,#m11.at-6 .fila .t1,#m11.at-7 .fila .t1{display:none}
+#m11.at-6 .fila .t3,#m11.at-7 .fila .t2{display:inline}
+#m11:is(.at-6,.at-7) .fila:not(.pg){opacity:.12}
+#m11:is(.at-6,.at-7) .banda{opacity:0}
+#m11.at-6 .fila.pg .barra{background:transparent;border:2px dashed var(--verde)}
+#m11.at-7 .fila.pg .barra{width:var(--w2)}
+#m11.at-7 .fila.pg .recorte{opacity:1}
+.fila.pg .bus-pt{opacity:0;left:var(--g1)}
+#m11:is(.at-6,.at-7) .fila.pg .bus-pt{opacity:1}
+#m11.at-6 .fila.pg .bus-pt{left:var(--g2)}
+
+/* 15 Fäden */
+.hilos{width:100%;max-width:34rem;height:auto}
+.hilos path{fill:none;stroke:var(--azul);stroke-width:1.1}
+.claves{display:flex;flex-wrap:wrap;gap:6px;max-width:34rem}
+.claves .chip{border-color:var(--azul);color:var(--azul)}
+
+/* Akt 4 */
+.calc{position:relative;border:1.6px solid var(--verde);padding:1.1rem 1.2rem 1.2rem;max-width:26rem;background:var(--fondo)}
+.calc .tit{font:700 1.3rem/1.1 var(--disp);color:var(--verde-t);margin-bottom:.8rem}
+.calc .chips2{display:flex;flex-wrap:wrap;gap:8px}
+.calc .chip{border-color:var(--verde)}
+.fuera{display:flex;align-items:center;gap:10px;margin-top:1rem;font:600 1rem/1.2 var(--text);color:var(--suave)}
+.fuera .dib{width:46px}
+.fuera .tacha{stroke:var(--rosa);stroke-width:3}
+.mini{max-width:34rem;width:100%}
+.mini .pista{height:16px}
+.mk2{position:absolute;top:-5px;bottom:-5px;left:var(--x);border-left:2px solid var(--marino)}
+.mk2.am{border-left:3px solid var(--marino)}
+.mk2 b{position:absolute;bottom:calc(100% + 2px);left:0;translate:-50% 0;font:700 1rem/1 var(--text);color:var(--marino);white-space:nowrap}
+.mk2.lo b{top:calc(100% + 4px);bottom:auto;color:var(--suave);font-weight:600}
+
+.dia{padding:4vh 0}
+.paso{display:flex;align-items:flex-end;gap:16px;min-height:28svh}
+.paso .dib{width:72px;flex:none}
+.paso .hora{font:800 2.6rem/1 var(--disp);color:var(--marino);font-variant-numeric:tabular-nums}
+.paso .lbl{font-size:1.05rem;margin-top:.2rem}
+.paso .nodo{bottom:1.6rem}
+.encasa{min-height:72svh;justify-content:flex-end}
+.encasa .casa{width:132px}
+
+.movil2{position:relative;width:112px;flex:none}
+.aviso{position:absolute;left:9px;right:9px;top:34px;border:1.6px solid var(--marino);background:var(--fondo);padding:6px 7px;font:700 1rem/1.15 var(--text);color:var(--marino);opacity:0;translate:0 -8px}
+.pin.at-1 .aviso{opacity:1;translate:0 0}
+.cambio{display:flex;gap:1.2rem;align-items:center;max-width:40rem}
+.cambio .col{flex:1;min-width:0}
+.cambio .av{width:64px;margin-left:var(--x)}
+.cambio .barra{left:var(--a)}
+.pin.at-1 .cambio .av::after{scale:1 1}
+.pin.at-1 .cambio .barra{translate:var(--dx) 0}
+
+.cabildo .fila{opacity:1}
+.cabildo .barra{scale:1 1}
+.cab{display:grid}
+.cab > [data-s]{grid-area:1/1}
+.js .cab > [data-s]{opacity:0}
+.js .cab > [data-s].act{opacity:1}
+.gap{position:absolute;top:-3px;bottom:-3px;left:var(--a);width:var(--w);border:2px solid var(--rosa)}
+.vuelos.chico{max-width:26rem;margin-top:1rem}
+.vuelos.chico .av .dib{max-width:44px}
+.av.verde b{outline:2px solid var(--verde);outline-offset:1px;padding:2px 3px}
+.av.verde .dib{stroke:var(--verde)}
+.mapa{width:100%;max-width:34rem}
+.mapa path{fill:#d7ecdf;stroke:var(--verde);stroke-width:1.6;stroke-linejoin:round}
+.pin.at-2 .mapa path{stroke:var(--verde)}
+.pin.at-2 .mapa path.calc{fill:#d7ecdf}
+.mapa text{font:600 13px var(--text);fill:var(--suave)}
+
+/* Akt 5 */
+.cama2{width:190px}
+.antes{font:600 1rem/1 var(--text);color:var(--suave);text-decoration:line-through 2px var(--rosa)}
+.giro .d{display:inline-block;height:1em;overflow:hidden;line-height:1;vertical-align:top}
+.giro .s{display:block}
+.giro .s span{display:block;height:1em;line-height:1}
+.giro .q{display:none}
+.giro.fin .d{display:none}
+.giro.fin .q{display:inline}
+.once{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;max-width:30rem}
+.once svg{width:100%;height:auto;max-height:44px;fill:none;stroke:var(--marino);stroke-width:1.5}
+.once svg path{fill:transparent}
+.ende{min-height:96svh;justify-content:center}
+.ende .palabra{font-size:clamp(3.6rem,17vw,7rem)}
+.ende .casa3{width:170px;overflow:visible}
+.casa3 .linea{fill:none;stroke:var(--verde);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.casa3 .vent{fill:var(--amarillo);stroke:var(--verde);stroke-width:2.2}
+.diploma{width:150px}
+.lema{font:700 clamp(1.5rem,6.4vw,2.3rem)/1.1 var(--disp);color:var(--marino);max-width:24ch;text-wrap:balance}
+.firma{font:700 1.15rem/1.3 var(--text);color:var(--marino)}
+
+footer{padding:2.4rem 16px 3rem var(--gut);border-top:1px solid var(--linea);font-size:1rem;line-height:1.45;color:var(--suave);max-width:60rem}
+footer h2{font:700 1.2rem/1.2 var(--disp);color:var(--marino)}
+footer ul{padding-left:1rem;margin-top:.5rem;display:grid;gap:.35rem}
+footer .marca{margin-top:1.6rem;font:700 1rem/1 var(--text);color:var(--marino);letter-spacing:.04em}
+
+
+/* Runde 7: Legende, Algoritmo, Aviso */
+.cables{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.cables .c{fill:none;stroke:var(--azul);stroke-width:1.6;stroke-dasharray:5 6}
+.cables .f{fill:none;stroke:var(--verde);stroke-width:2.2;marker-end:url(#punta-v)}
+.cables marker path{fill:var(--verde)}
+.algo > :not(.cables){position:relative;z-index:1}
+@media (prefers-reduced-motion:no-preference){
+  .algo.fluye .cables .c{animation:fluye .9s linear infinite}
 }
-@media (min-width: 1000px) {
-  .tl-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 32px; align-items: center; }
-  .tl-cost { display: block; padding-top: 24px; }
-  .legend { max-width: calc(100% - 232px); }
+@keyframes fluye{to{stroke-dashoffset:-22}}
+.leyenda{display:flex;align-items:center;gap:8px;font:600 1rem/1.2 var(--text);color:var(--tinta);margin-bottom:.6rem}
+.leyenda i{width:28px;height:12px;background:var(--verde);flex:none}
+.carta .fuente{margin-top:.6rem}
+.algo{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:1.6rem;max-width:34rem}
+.factores{display:flex;flex-wrap:wrap;gap:6px}
+.factores .chip{border-color:var(--azul);color:var(--azul);font-size:1.1rem;padding:7px 11px 6px;will-change:translate,scale,opacity}
+.motor{justify-self:center;margin-top:1.6rem;border:2.4px solid var(--marino);padding:1.2rem 1.6rem;display:flex;flex-direction:column;gap:2px;background:var(--fondo);transition:background-color .4s,color .4s}
+.motor b{font:800 clamp(1.8rem,6vw,2.6rem)/1 var(--disp);color:inherit}
+.motor span{font:600 1.1rem/1.1 var(--text)}
+.motor{color:var(--marino)}
+.algo.on .motor{background:var(--marino);color:var(--fondo)}
+.salida .nm{font:600 1rem/1.2 var(--text);margin-bottom:4px}
+.vbar{height:24px;border-bottom:1px solid var(--linea);position:relative}
+.vbar span{position:absolute;left:32.5%;width:29.3%;top:0;bottom:0;background:var(--verde);transform-origin:left;scale:var(--b,1) 1}
+.salida .vt{font:800 clamp(1.8rem,6vw,2.4rem)/1.1 var(--disp);color:var(--verde-t);margin-top:4px;font-variant-numeric:tabular-nums}
+.envio{display:flex;align-items:center;gap:12px;opacity:var(--e,1)}
+.envio .api{font:700 1.1rem/1 var(--text);color:var(--fondo);background:var(--verde);padding:5px 8px 4px}
+.envio .hosp{width:100px;flex:none}
+.envio p{font:600 1.1rem/1.3 var(--text)}
+.envio b{font:800 1.6rem/1.1 var(--disp);color:var(--verde-t)}
+.salida{opacity:var(--o,1)}
+.cambio-row{flex-direction:row;align-items:center;flex-wrap:wrap;gap:1.6rem;justify-content:flex-start;align-content:center}
+.row.on .aviso{opacity:1;translate:0 0}
+@media (min-width:900px){
+  .algo{max-width:30rem}
 }
 
-.facts { display: grid; gap: 24px; margin-top: 24px; }
-.big-n { display: block; font-size: 40px; line-height: 44px; font-weight: 700; }
-.fact p { margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--muted); max-width: 30ch; }
-.src { margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--muted); }
-
-details { margin-top: 24px; }
-summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; line-height: 24px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; padding-block: 12px; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary:hover { text-decoration-thickness: 3px; }
-summary .ic { transition: transform .15s; }
-details[open] > summary .ic { transform: rotate(90deg); }
-.det-body { border-left: 4px solid var(--line); padding: 8px 16px; font-size: 16px; line-height: 24px; max-width: 680px; }
-.det-body > * + * { margin-top: 8px; }
-.det-body ul { list-style: disc; padding-left: 24px; }
-
-/* Seite 2 */
-.flow { display: grid; gap: 8px; margin-top: 32px; counter-reset: f; }
-.flow li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 24px; font-weight: 600; }
-.duo { display: grid; gap: 16px; margin-top: 24px; align-items: start; }
-.box { border-radius: 4px; padding: 24px 16px; }
-.box-demo { border: 1px dashed var(--line-strong); }
-.box-full { background: var(--accent-tint); border-top: 4px solid var(--accent); }
-.box h3 { font-size: 19px; line-height: 28px; }
-.box > p { margin-top: 4px; color: var(--muted); }
-.box-full > p { color: var(--ink); }
-.dots { margin-top: 16px; }
-.dots li { position: relative; padding: 8px 0 8px 24px; border-top: 1px solid var(--line); font-size: 16px; line-height: 24px; }
-.dots li::before { content: ""; position: absolute; left: 0; top: 15px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line-strong); }
-.feats { display: grid; gap: 16px; margin-top: 16px; }
-.feat { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; }
-.feat .ic { color: var(--accent); width: 24px; height: 24px; margin-top: 2px; }
-.feat h4 { margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
-.feat p { font-size: 16px; line-height: 24px; }
-.pilot { margin-top: 48px; border-left: 4px solid var(--ok); padding: 8px 0 8px 16px; max-width: 680px; }
-.pilot h2 { display: block; }
-.pilot p { margin-top: 8px; }
-@media (min-width: 640px) {
-  .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .flow li { flex-direction: column; align-items: flex-start; position: relative; }
-  .flow li:not(:last-child)::after { content: ""; position: absolute; top: 14px; left: 40px; right: -8px; height: 1px; background: var(--line-strong); }
-  .box { padding: 24px; }
-  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+#m11 .stage{padding-bottom:11svh;gap:.6rem}
+#m11 .encabezado{font-size:clamp(1.35rem,4.6vw,2.2rem)}
+#m11 .num.m{font-size:clamp(2.4rem,9vw,4.2rem)}
+#m11 .big{font-size:clamp(1.8rem,7vw,2.8rem)}
+#m11 .lead{margin-top:.3rem}
+#m11 .fila{padding:.2rem 0 .25rem}
+#m11 .carta .fuente{font-size:.9rem}
+@media (max-height:760px){
+  #m15 .stage{padding-bottom:9svh}
+  .factores .chip{font-size:.95rem;padding:4px 8px 3px}
+  .motor{padding:.7rem 1rem;margin-top:.4rem}
+  .motor b{font-size:1.6rem}
+  .envio .hosp{width:70px}
+  .salida .vt{font-size:1.6rem}
+  .algo{gap:.7rem}
+  #m15 .palabra{font-size:clamp(2.4rem,10vw,4rem)}
+  #m15 .big{font-size:clamp(1.6rem,6vw,2.4rem)}
+  #m11 .encabezado{font-size:clamp(1.2rem,4.2vw,1.8rem)}
+  #m11 .pista{height:10px}
+  #m11 .leyenda{margin-bottom:.3rem}
 }
-@media (min-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; } }
 
-/* Seite 3 */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 16px; min-width: 0; }
-.demo { display: grid; gap: 32px; align-items: start; margin-top: 32px; }
-.demo-side { min-width: 0; }
-.modes { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-top: 16px; }
-.modes button { position: relative; font: inherit; font-size: 16px; line-height: 24px; color: var(--ink); background: none; border: 0; padding: 12px 0; cursor: pointer; }
-.modes button[aria-pressed="true"] { font-weight: 600; }
-.modes button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; background: var(--accent); }
-.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.key span { display: inline-flex; align-items: center; gap: 8px; }
-.col-h { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted); margin-top: 16px; }
-.slots ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.slot { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
-.slot-t { font-size: 17px; line-height: 24px; font-weight: 700; }
-.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.is-ok .dot, .dot.ok { background: var(--ok); }
-.is-off .dot, .dot.off { border: 2px solid var(--line-strong); }
-.is-free .dot { display: none; }
-.slot:not(.is-off):hover { background: var(--accent-tint); border-color: var(--accent); }
-.slot.is-off { cursor: default; background: transparent; border-style: dashed; }
-.slot.is-off .slot-t { color: var(--muted); font-weight: 400; text-decoration: line-through; }
-.slot[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.why { margin-top: 16px; border-left: 4px solid var(--accent); padding: 8px 16px; font-size: 16px; line-height: 24px; min-height: 64px; }
-
-.sms { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; scroll-margin-top: 16px; }
-.sms-head { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; line-height: 20px; color: var(--muted); border-bottom: 1px solid var(--line); padding: 12px 16px; }
-.sms-body { padding: 16px; font-size: 16px; line-height: 24px; }
-.bubble { background: var(--neutral-tint); border-radius: 12px 12px 12px 4px; padding: 12px 16px; }
-.bubble > * + * { margin-top: 12px; }
-.pl { display: grid; gap: 8px; }
-.pl-row { display: grid; grid-template-columns: 44px 20px minmax(0, 1fr); column-gap: 8px; align-items: start; }
-.pl-row b { font-weight: 700; }
-.pl-row .ic { margin-top: 2px; color: var(--muted); }
-.pl-sub { padding-left: 72px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.sms-actions { display: grid; gap: 4px; margin-top: 16px; }
-.btn { font: inherit; font-size: 19px; line-height: 24px; font-weight: 600; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 4px; background: var(--accent); color: var(--on-accent); cursor: pointer; width: 100%; }
-.btn:hover { background: var(--accent-hover); }
-.btn:active { transform: translateY(1px); }
-.linkbtn { justify-self: center; font: inherit; font-size: 16px; line-height: 24px; color: var(--accent); background: none; border: 0; padding: 12px 8px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.linkbtn:hover { color: var(--accent-hover); text-decoration-thickness: 3px; }
-.done { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 16px; border-radius: 4px; background: var(--ok-tint); color: var(--ok-ink); font-weight: 600; }
-
-.order { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; padding: 16px; }
-.order-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.order-head h3 { font-size: 19px; line-height: 28px; }
-.ref { margin-top: 4px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 19px; line-height: 28px; font-weight: 700; overflow-wrap: anywhere; }
-.conns { display: grid; gap: 16px; margin-top: 16px; padding-block: 16px; border-block: 1px solid var(--line); }
-.conn-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; }
-.conn-line { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 16px; line-height: 24px; }
-.conn-rail { position: relative; flex: 1; min-width: 32px; height: 2px; background: var(--ink); }
-.conn-rail::before, .conn-rail::after { content: ""; position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
-.conn-rail::before { left: 0; } .conn-rail::after { right: 0; }
-.kv > div { display: grid; gap: 0 16px; padding-block: 8px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 24px; }
-.kv > div:last-child { border-bottom: 0; }
-.kv dt { font-weight: 600; }
-.kv dd { min-width: 0; }
-.order details { margin-top: 8px; }
-.order details .kv { margin-top: 0; }
-
-.figs { display: grid; gap: 16px; margin-top: 16px; }
-.fig-k { font-size: 16px; line-height: 24px; color: var(--muted); }
-.fig-v { font-size: 40px; line-height: 44px; font-weight: 700; white-space: nowrap; }
-.fig-v.ok { color: var(--ok-ink); }
-.payback { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-
-/* Weiterblättern */
-.pager { display: flex; flex-direction: column; align-items: stretch; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
-.pg-prev, .pg-home { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 48px; font-size: 16px; line-height: 24px; }
-.pg-next { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 12px 24px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-size: 17px; line-height: 24px; font-weight: 600; text-decoration: none; text-align: center; }
-.pg-next:hover { background: var(--accent-hover); color: var(--on-accent); }
-
-.foot { border-top: 1px solid var(--line); padding-block: 24px 48px; font-size: 14px; line-height: 20px; color: var(--muted); }
-.foot p + p { margin-top: 8px; }
-
-@media (min-width: 640px) {
-  body { font-size: 18px; line-height: 28px; }
-  .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); }
-  .site-head .wrap { height: 64px; flex-wrap: nowrap; justify-content: space-between; }
-  .brand { padding-block: 0; }
-  .site-nav { flex-basis: auto; }
-  .site-nav ul { gap: 24px; }
-  .page { padding-block: 48px 64px; }
-  h1 { font-size: 52px; line-height: 56px; letter-spacing: -1px; }
-  .lead { font-size: 22px; line-height: 32px; margin-top: 24px; }
-  h2 { font-size: 26px; line-height: 32px; }
-  h3 { font-size: 19px; line-height: 28px; }
-  .blk { margin-top: 64px; }
-  .card { padding: 24px; }
-  .slots ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .order { padding: 24px; }
-  .kv > div { grid-template-columns: 9.5rem minmax(0, 1fr); }
-  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; }
-  .pager { flex-direction: row; justify-content: space-between; align-items: center; }
-  .pg-next { margin-left: auto; font-size: 19px; }
+@media (max-height:700px){
+  #m11 .carta .fuente{display:none}
+  #m11 .fila .nm{font-size:.9rem;margin-bottom:1px}
+  #m11 .eje{height:1.1rem;font-size:.9rem}
 }
-@media (min-width: 960px) {
-  .demo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .agenda { position: sticky; top: 16px; }
+
+/* Fenster: immer nur eine Person sichtbar */
+#m11 .filas{display:grid}
+#m11 .fila{grid-area:1/1;opacity:0!important}
+#m11.at-1 .fila[data-r="1"],#m11.at-2 .fila[data-r="2"],#m11.at-3 .fila[data-r="3"],#m11.at-4 .fila[data-r="4"],#m11.at-5 .fila[data-r="5"]{opacity:1!important}
+#m11 .pista{height:22px}
+@media (min-width:900px){
+  .pin .stage{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:3rem;padding-bottom:6svh!important;align-items:center}
+  .pin .stage > :first-child{grid-column:1/-1;align-self:end}
+  .pin .stage > .vis{grid-column:1;grid-row:2}
+  .pin .stage > .txts{grid-column:2;grid-row:2;align-self:center}
+  .pin .num,.pin .num-de{font-size:clamp(3rem,5vw,5rem)}
+  .pin .num.m{font-size:clamp(2.4rem,3.8vw,3.8rem)}
+  .pin .palabra{font-size:clamp(2.6rem,4.4vw,4.2rem)}
+  .pin .big{font-size:clamp(1.8rem,2.8vw,2.6rem)}
+  .pin .cita{font-size:clamp(1.6rem,2.6vw,2.4rem)}
+  .pin .lead{font-size:1.25rem}
+  #m09 .siete{gap:6px}
+  #m09 .p7 .slot{width:40px;height:40px}
+  #m09 .p7 .cuerpo{width:36px;height:58px}
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-  .btn:active { transform: none; }
+
+/* Bewegung: nur mit JS und ohne reduzierte Bewegung */
+@media (prefers-reduced-motion:no-preference){
+  .js .row > :not(.nodo):not(.lazo){transition:opacity .7s var(--ease),translate .7s var(--ease)}
+  .js .row:not(.on) > :not(.nodo):not(.lazo){opacity:0;translate:0 14px}
+  .js.mess .row > *{translate:none!important;transition:none!important}
+  .js .txts > [data-s],.js .cab > [data-s]{transition:opacity .45s var(--ease)}
+  .js .txts > [data-s]:not(.act){translate:0 10px}
+  .js .txts > [data-s]{transition:opacity .45s var(--ease),translate .6s var(--ease)}
+  .av::after{transition:scale .35s var(--ease) calc(var(--i)*420ms + 250ms)}
+  .ruta > *{transition:opacity .4s var(--ease) calc(var(--i)*160ms)}
+  .hueco .area{transition:scale 1.5s cubic-bezier(.3,.6,.3,1) .3s}
+  .hoja .pag{transition:rotate .8s var(--ease) .9s,opacity .01s 1.3s}
+  .lazo path{transition:stroke-dashoffset 1.6s var(--ease) .2s}
+  .tickets .tk{transition:translate .7s var(--ease) calc(var(--i)*180ms + .2s),opacity .5s calc(var(--i)*180ms + .2s)}
+  .p7 .ic{transition:opacity .35s var(--ease) calc(var(--i)*70ms),translate .6s var(--ease),rotate .6s var(--ease)}
+  .pin.at-1 .ic.s1.baja{animation:baja .7s var(--ease) calc(1s + var(--i)*120ms) both}
+  .ic .tacha{transition:stroke-dashoffset .4s var(--ease) calc(var(--i)*120ms + .4s)}
+  .pin.at-4 .ic.s4.cae{animation:cae .8s cubic-bezier(.5,0,.75,0) calc(.6s + var(--i)*110ms) both}
+  .p7 .cuerpo,.p7 .ic svg{transition:stroke .5s}
+  .siete{transition:background-color .5s,opacity .5s}
+  .fila{transition:opacity .5s var(--ease)}
+  .barra{transition:scale 1s var(--ease) .15s,width .8s var(--ease),background-color .3s}
+  .banda{transition:opacity .5s}
+  .rayado{transition:scale .6s var(--ease),opacity .5s}
+  .zeiger{transition:left .55s var(--ease),opacity .3s}
+  .bus-pt{transition:left .8s var(--ease),opacity .3s}
+  .recorte,.chips .chip{transition:opacity .4s var(--ease)}
+  .claves .chip{transition:opacity .4s var(--ease) calc(var(--i)*140ms),translate .5s var(--ease) calc(var(--i)*140ms)}
+  .hilos path{transition:stroke-dashoffset 1.8s var(--ease) calc(var(--i)*30ms)}
+  .calc .chip{transition:opacity .4s var(--ease) calc(var(--i)*250ms + .3s),translate .6s var(--ease) calc(var(--i)*250ms + .3s)}
+  .aviso{transition:opacity .4s .8s,translate .5s var(--ease) .8s}
+  .cambio .barra{transition:translate 1s var(--ease) .5s}
+  .cab > [data-s]{transition:opacity .45s var(--ease)}
+  .js .txts > [data-s]:not(.act),.js .cab > [data-s]:not(.act){transition:opacity .12s linear,translate .12s linear}
+  .mapa path{transition:stroke .4s calc(var(--i)*120ms),fill .4s calc(var(--i)*120ms)}
+  .once svg{transition:stroke .4s calc(var(--i)*90ms + .3s)}
+  .once svg path{transition:fill .4s calc(var(--i)*90ms + .3s)}
+  .casa3 .linea{transition:stroke-dashoffset 2.2s cubic-bezier(.45,0,.2,1) .2s}
+  .casa3 .vent{transition:opacity .6s 2.2s}
+}
+@keyframes baja{to{translate:0 12px;opacity:.9}}
+.pin.at-1 .ic.s1.baja svg{stroke:var(--rosa)}
+@keyframes cae{to{translate:0 12px;rotate:-24deg}}
+.pin.at-4 .ic.s4.cae svg{stroke:var(--rosa)}
+
+/* Endzustände, wenn der Moment da ist */
+.js .ruta > *{opacity:0}
+.pin.st-1 .ruta > *{opacity:1}
+#m04.st-1 .vuelos .av:not(.ok)::after{scale:1 1}
+.js .hueco .area{scale:0 1}
+.row.on .hueco .area{scale:1 1}
+.js .hoja .pag.m{rotate:x 0deg}
+.row.on .hoja .pag.m{rotate:x -180deg;opacity:0}
+.lazo path{stroke-dasharray:520;stroke-dashoffset:520}
+.row.on .lazo path{stroke-dashoffset:0}
+.js .tickets .tk{opacity:0;translate:0 -30px}
+.row.on .tickets .tk{opacity:1;translate:0 0}
+.ic .tacha{stroke-dasharray:30;stroke-dashoffset:30}
+.pin.at-3 .ic .tacha{stroke-dashoffset:0}
+.js .claves .chip{opacity:0;translate:0 8px}
+.row.on .claves .chip{opacity:1;translate:0 0}
+.js .hilos path{stroke-dasharray:420;stroke-dashoffset:420}
+.row.on .hilos path{stroke-dashoffset:0}
+.js .calc .chip{opacity:0;translate:-16px 0}
+.row.on .calc .chip{opacity:1;translate:0 0}
+.row.on .once svg{stroke:var(--verde)}
+.row.on .once svg path{fill:var(--verde)}
+.casa3 .linea{stroke-dasharray:620;stroke-dashoffset:620}
+.js .casa3 .vent{opacity:0}
+.row.on .casa3 .linea{stroke-dashoffset:0}
+.row.on .casa3 .vent{opacity:1}
+html:not(.js) .lazo path,html:not(.js) .casa3 .linea,html:not(.js) .hilos path{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){
+  .lazo path,.casa3 .linea,.hilos path{stroke-dashoffset:0!important}
+}
+
+/* Desktop */
+@media (min-width:900px){
+  :root{--gut:0px}
+  main{padding:0;max-width:1120px;margin:0 auto}
+  .row,.stage{padding-left:27%}
+  .row{max-width:none;--nx:19%}
+  .nodo{left:var(--nx)}
+  .pin{--nx:19%}
+  .kopf{padding:26vh 0 16vh 27%}
+  .carmen{width:150px}
+  .casa{width:110px}
+  .persona{gap:2.4rem}
+  .lazo{left:calc(var(--nx) - 34px)}
+  .noche{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc((100vw - min(100vw,1120px))/2 + min(100vw,1120px)*.27);padding-right:6vw}
+  .noche .nodo{left:calc((100vw - min(100vw,1120px))/2 + min(100vw,1120px)*.19)}
+  .noche .escena{max-width:44rem}
+  .stage{padding-right:2rem}
+  .siete{gap:14px}
+  .p7 .slot{width:40px;height:40px}
+  .p7 .cuerpo{width:34px;height:54px}
+  .num.m{font-size:clamp(3rem,6vw,5.5rem)}
+  .paso{min-height:30svh}
+  .paso .dib{width:90px}
+  footer{margin:0 auto;padding:2.4rem 0 3rem 27%;max-width:1120px}
+  .cita{max-width:24ch}
+  .lead{font-size:1.4rem}
+  .carmen{width:190px}
+  .casa{width:140px}
+  .vuelos{max-width:48rem}
+  .av .dib{max-width:104px}
+  .ruta{max-width:48rem}
+  .siete{max-width:56rem}
+  .p7 .slot{width:50px;height:50px}
+  .p7 .cuerpo{width:46px;height:72px}
+  .once{max-width:40rem}
+  .once svg{max-height:66px}
+  .mapa,.mini,.hueco{max-width:48rem}
+  .pista{height:18px}
+  .hilos{max-width:44rem}
+  .hoja{width:170px;height:186px}
+  .hoja b{font-size:4.6rem}
+  .tickets{scale:1.3;transform-origin:left top;margin-bottom:3rem}
+  .cama2{width:260px}
+  .movil2{width:140px}
 }
 </style>
+</head>
+<body>
+<svg id="hilo" aria-hidden="true"><g id="trazos"></g><circle id="punta" r="4.5" cx="-20" cy="-20"/></svg>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></symbol>
-  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
-  <symbol id="i-hosp" viewBox="0 0 24 24"><path d="M12 6v4M10 8h4M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M3 21h18M10 21v-4h4v4"/></symbol>
-  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
-</svg>
+<main>
+  <!-- 01 -->
+  <header class="row kopf on">
+    <h1>Cita con vuelta</h1>
+    <p class="lead">Ir al médico y dormir en casa.</p>
+    <p class="intro">Para que quien vive en una isla no capitalina pueda ir a su cita médica en Tenerife o Gran Canaria y volver a casa el mismo día.</p>
+    <p class="peq">Propuesta ganadora · Reto Archipiélago 2026</p>
+    <span class="nodo"></span>
+  </header>
 
-<div lang="es">
-<header class="site-head">
-  <div class="wrap">
-    <p class="brand"><a href="#problema">Cita con vuelta</a><span class="tag tag-neutral">Prototipo</span></p>
-    <nav class="site-nav" aria-label="Páginas">
-      <ul>
-        <li><a href="#problema"><span class="nn" aria-hidden="true">1</span><span class="nl">Cita con vuelta</span></a></li>
-        <li><a href="#propuesta"><span class="nn" aria-hidden="true">2</span><span class="nl">Qué propongo construir</span></a></li>
-        <li><a href="#demo"><span class="nn" aria-hidden="true">3</span><span class="nl">Pruébalo</span></a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
+  <!-- 02 Carmen -->
+  <section class="row st k persona">
+    <svg class="dib carmen" viewBox="0 0 160 240" role="img" aria-label="Dibujo de Carmen">
+      <circle cx="80" cy="27" r="10"/><path d="M62 50c0-13 8-21 18-21s18 8 18 21"/>
+      <circle cx="80" cy="54" r="19"/><circle cx="73" cy="54" r="5"/><circle cx="88" cy="54" r="5"/><path d="M78 54h5"/>
+      <path d="M74 64q6 4 12 0"/><path d="M74 73v8M86 73v8"/><path d="M58 88q22-10 44 0l8 80H50z"/>
+      <path d="M80 84v84"/><path d="M58 92q-10 30-6 58M102 92q12 22 14 42"/>
+      <path d="M52 168l-4 32h64l-4-32"/><path d="M68 200v28M92 200v28M60 230h12M88 230h12"/>
+      <path class="ac" d="M106 134h24l3 26h-30z"/><path d="M110 134q8-14 16 0"/>
+    </svg>
+    <svg class="dib casa" viewBox="0 0 120 100" aria-hidden="true">
+      <path d="M18 96V48L60 14l42 34v48M6 58L60 6l54 52M2 96h116"/><path d="M50 96V68h20v28"/>
+      <path class="ac" d="M78 58h14v14H78z"/><path d="M28 58h14v14H28z"/>
+    </svg>
+    <div style="flex-basis:100%">
+      <p class="peq" style="margin:0 0 .2rem">Esta es</p>
+      <p class="palabra">Carmen</p>
+      <p class="lead">Vive en Puntagorda, La Palma. Tiene que ir al hospital en Tenerife.</p>
+    </div>
+    <span class="nodo"></span>
+  </section>
 
-<main class="wrap">
+  <!-- 03 Uhrzeit -->
+  <section class="row st k">
+    <svg class="dib movil" viewBox="0 0 70 120" aria-hidden="true">
+      <rect x="4" y="2" width="62" height="116" rx="9"/><path d="M4 18h62M4 100h62M30 110h10"/>
+      <path class="ac" d="M12 34h46v22H12z"/><path d="M18 42h22M18 49h14"/><path d="M12 64h34M12 72h26"/>
+    </svg>
+    <div>
+      <p class="num"><span class="odo" data-odo="big">09:00</span></p>
+      <p class="lead">Le dieron cita para el martes a las 09:00. La hora no la eligió ella.</p>
+    </div>
+    <span class="nodo"></span>
+  </section>
 
-<!-- ============ 1 · Cita con vuelta ============ -->
-<section id="p-problema" data-page class="page" aria-labelledby="t1">
-  <h1 id="t1" tabindex="-1">Ir al especialista a otra isla y volver a casa el mismo día.</h1>
-  <p class="lead">Si la cita es a primera hora, el paciente de otra isla tiene que volar la víspera y dormir fuera. El SCS paga la noche. Cita con vuelta solo ofrece horas con ida y vuelta en el día.</p>
-  <p class="byline">Prototipo de Simon Bodenhagen, estudiante de la Universidad de La Laguna (ULL). Reto Archipiélago 2026.</p>
+  <!-- 05 Lücke -->
+  <section class="row st">
+    <div class="hueco" aria-label="Su cita es a las 09:00; lo antes que puede estar en la consulta es a las 11:12">
+      <span class="tag" style="left:25%">su cita 09:00</span><span class="tag" style="left:80%">puede estar 11:12</span>
+      <div class="base"><div class="area"></div><span class="mk a"></span><span class="mk b"></span></div>
+    </div>
+    <div>
+      <p class="num"><span class="odo" data-odo="big">11:12</span></p>
+      <p class="lead">Desde su pueblo, en guagua y avión, es lo antes que puede estar en la consulta. Su cita era a las 09:00.</p>
+    </div>
+    <span class="nodo r" data-c="rosa"></span>
+  </section>
 
-  <section class="blk" aria-labelledby="h-antonio">
-    <h2 id="h-antonio">Antonio, el mismo viaje dos veces</h2>
-    <p class="prose mt2">Antonio vive en Los Llanos de Aridane (La Palma). Tiene una revisión en el Hospital Universitario de Canarias. Viaja con su hija.</p>
+  <!-- 06 Vortag -->
+  <section class="row st vortag">
+    <svg class="lazo" viewBox="0 0 68 240" aria-hidden="true"><path d="M34 240C34 150 66 90 52 50 42 22 14 26 12 56 10 92 34 140 34 240"/></svg>
+    <div class="hoja" aria-label="Del martes 15 al lunes 14">
+      <div class="pag l"><small>lunes</small><b>14</b></div>
+      <div class="pag m"><small>martes</small><b>15</b></div>
+    </div>
+    <div style="flex-basis:100%">
+      <p class="palabra">El día antes</p>
+      <p class="lead">Como a las 09:00 no llega, tiene que viajar el lunes y dormir en Tenerife.</p>
+      <p class="fuente">Así lo prevé la norma: «deba viajarse el día anterior» (Instrucción n.º 20/13 del SCS).</p>
+    </div>
+    <span class="nodo r"></span>
+  </section>
 
-    <div class="mt4">
-      <div class="scen">
-        <h3>Hoy</h3>
-        <p class="sc-p">Si le dan cita a las 8:00, vuela la víspera y duerme con su hija en un hotel de Tenerife.</p>
-        <div class="tl-row">
-          <div class="lane" aria-hidden="true">
-            <div class="part part-lun">
-              <span class="day">Lunes 16/11</span>
-              <span class="lbl" style="--s:0">Vuelo</span><span class="seg fly" style="--s:0;--e:14"></span>
-              <span class="seg night to-r" style="--s:16;--e:100"><svg class="ic"><use href="#i-bed"/></svg>Noche en hotel</span>
-            </div>
-            <div class="cut"></div>
-            <div class="part">
-              <span class="day">Martes 17/11</span>
-              <span class="seg night from-l" style="--s:360;--e:480"></span>
-              <span class="seg cita" style="--s:480;--e:600">Cita</span><span class="tm" style="--s:480">08:00</span>
-              <span class="seg wait" style="--s:600;--e:900"></span>
-              <span class="lbl" style="--s:900">Vuelta</span><span class="seg fly" style="--s:900;--e:930"></span><span class="tm" style="--s:900">15:00</span>
-              <span class="endm" style="--e:930">En casa 15:30</span>
-            </div>
-          </div>
-          <ol class="vt vt-src">
-            <li class="vt-day">Lunes 16/11</li>
-            <li class="vt-row is-fly is-last"><span class="vt-t"></span><span class="vt-rail"></span><span class="vt-c"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span>Vuelo a Tenerife Norte la víspera</span></span></li>
-            <li class="vt-night"><svg class="ic" aria-hidden="true"><use href="#i-bed"/></svg><span>Noche fuera de casa: 1 noche en hotel</span></li>
-            <li class="vt-day">Martes 17/11</li>
-            <li class="vt-row is-cita"><span class="vt-t">08:00</span><span class="vt-rail"></span><span class="vt-c"><svg class="ic" aria-hidden="true"><use href="#i-hosp"/></svg><span>Cita en el HUC</span></span></li>
-            <li class="vt-row is-wait"><span class="vt-t">10:00</span><span class="vt-rail"></span><span class="vt-c">Traslado y espera</span></li>
-            <li class="vt-row is-fly"><span class="vt-t">15:00</span><span class="vt-rail"></span><span class="vt-c"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span>Vuelo NT650 Tenerife Norte → La Palma</span></span></li>
-            <li class="vt-row is-end is-last"><span class="vt-t">15:30</span><span class="vt-rail"></span><span class="vt-c">En La Palma</span></li>
-          </ol>
-          <div class="tl-cost">
-            <p class="k">Coste para el SCS</p>
-            <p class="sum no">hasta 291,88 €</p>
-            <p class="small muted">1 noche fuera de casa, paciente y acompañante autorizado</p>
+  <!-- 07 Nacht -->
+  <section class="row noche">
+    <div class="escena">
+      <svg class="dib cama" viewBox="0 0 260 130" role="img" aria-label="Carmen en una cama de hotel">
+        <path d="M6 120V40M254 120V76M6 92h248M6 76h248"/>
+        <rect x="18" y="56" width="44" height="20" rx="8"/>
+        <circle cx="48" cy="44" r="11"/>
+        <path d="M60 76c20-22 60-22 120-18s60 8 74 18"/>
+        <path d="M14 120h12M234 120h12"/>
+        <path d="M200 18a14 14 0 1 0 14 22 11 11 0 0 1-14-22z"/>
+        <circle cx="96" cy="46" r="9" stroke-dasharray="4 4"/><path d="M84 66q12-10 26 0" stroke-dasharray="4 4"/>
+      </svg>
+      <svg class="dib casa" viewBox="0 0 120 100" role="img" aria-label="La casa de Carmen, con la ventana a oscuras">
+        <path d="M18 96V48L60 14l42 34v48M6 58L60 6l54 52M2 96h116"/><path d="M50 96V68h20v28"/>
+        <path class="vent" d="M78 58h14v14H78zM28 58h14v14H28z"/>
+      </svg>
+    </div>
+    <div class="tres" role="text" aria-label="2 días fuera, 1 noche fuera, 60 minutos de consulta">
+      <div><span class="n"><span class="odo" data-odo="big">2</span></span><span class="u">días fuera</span></div>
+      <span class="dot" aria-hidden="true">·</span>
+      <div><span class="n"><span class="odo" data-odo="big">1</span></span><span class="u">noche fuera</span></div>
+      <span class="dot" aria-hidden="true">·</span>
+      <div><span class="n"><span class="odo" data-odo="big">60</span></span><span class="u">min de consulta</span></div>
+    </div>
+    <div>
+      <p class="lead">Dos días fuera de casa para una hora de consulta.</p>
+      <p class="peq" style="color:var(--fondo)">Si viaja con acompañante, son dos personas fuera: dos billetes, dos dietas.</p>
+    </div>
+    <span class="nodo x" data-c="marino"></span>
+  </section>
+
+  <!-- 08 Bolsillo -->
+  <section class="row st">
+    <div class="tickets" aria-hidden="true">
+      <div class="tk" style="--l:0px;--t:20px;--r:-8deg;--i:0"><b>Hotel</b><i></i><i></i><i></i></div>
+      <div class="tk" style="--l:52px;--t:8px;--r:4deg;--i:1"><b>Cena</b><i></i><i></i><i></i></div>
+      <div class="tk" style="--l:104px;--t:26px;--r:11deg;--i:2"><b>Desayuno</b><i></i><i></i><i></i></div>
+    </div>
+    <div>
+      <p class="palabra">De su bolsillo</p>
+      <p class="lead">Adelanta hotel y comida. El reembolso llega después, con facturas originales.</p>
+    </div>
+    <span class="nodo"></span>
+  </section>
+
+  <!-- 09 Enthüllung -->
+  <section class="pin" data-n="7" id="m09">
+    <span class="nodo t"></span>
+    <div class="stage">
+      <p class="encabezado">Carmen es ficticia. Estas siete personas de La Palma, no.</p>
+      <div class="vis"><div class="siete" id="siete" role="img" aria-label="Siete personas que viajaron por motivos médicos"></div></div>
+      <div class="txts">
+        <div data-s="0"><p class="num-de"><span class="odo" data-odo="big">7</span> de 7</p><p class="lead">Ninguna pudo elegir la hora: se la asignaron.</p></div>
+        <div data-s="1"><p class="num-de"><span class="odo" data-odo="big">3</span> de 4</p><p class="lead">Cuatro pidieron otra hora. Tres no la consiguieron.</p></div>
+        <div data-s="2"><p class="num-de"><span class="odo" data-odo="big">7</span> de 7</p><p class="lead">Todas han dormido fuera porque la cita y el transporte no encajaban.</p></div>
+        <div data-s="3"><p class="num-de"><span class="odo" data-odo="big">6</span> de 7</p><p class="lead">Han tenido que cancelar o cambiar una cita por no poder organizar el viaje.</p></div>
+        <div data-s="4"><p class="num-de"><span class="odo" data-odo="big">1</span> de 7</p><p class="lead">Solo una recibió las dietas.</p><p class="peq">4 no sabían que existían · 2 renunciaron por el papeleo.</p></div>
+        <div data-s="5"><p class="num-de"><span class="odo" data-odo="big">6</span> de 7</p><p class="lead con-imp">Pagan más de 50 € extra por viaje, de su bolsillo.</p><p class="lead sin-imp">Pagan gastos extra de su bolsillo en cada viaje.</p><p class="peq">Alojamiento, comida y transporte por tierra.</p></div>
+        <div data-s="6"><p class="cita">«…te hacen dar mil vueltas y papeles para obtener una ayuda»</p></div>
+      </div>
+    </div>
+    <div class="track"><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div></div>
+  </section>
+
+  <!-- 10 Maßstab -->
+  <section class="row st">
+    <canvas id="masa" aria-hidden="true"></canvas>
+    <div>
+      <p class="num"><span class="odo" data-odo="big">40.320</span></p>
+      <p class="lead">personas salieron de su isla por motivos médicos en 2024.</p>
+      <p class="peq">Más de 21.800 pacientes y 18.400 acompañantes.</p>
+      <p class="fuente">Consejera de Sanidad, Parlamento de Canarias, Diario de Sesiones n.º 77, 13.05.2025.</p>
+    </div>
+    <span class="nodo"></span>
+  </section>
+
+  <!-- 11 Brücke -->
+  <section class="row st">
+    <div>
+      <p class="palabra">El problema es la hora.</p>
+      <p class="lead">No hace falta otro avión. Hace falta otra hora de cita.</p>
+    </div>
+    <span class="nodo"></span>
+  </section>
+
+  <!-- 12 Jede Person ihr Fenster -->
+  <section class="pin" data-n="6" id="m11">
+    <span class="nodo t"></span>
+    <div class="stage">
+      <p class="encabezado">Cada persona, su propia ventana.</p>
+      <div class="vis carta" id="carta">
+        <p class="leyenda"><i></i>Horas en que su consulta puede empezar para ir y volver el mismo día</p>
+        <div class="plano">
+          <div class="eje" aria-hidden="true"><span style="--x:0%">06:00</span><span style="--x:25%">10:00</span><span style="--x:50%">14:00</span><span style="--x:75%">18:00</span><span style="--x:100%">22:00</span></div>
+          <div class="rejilla"><i style="--x:0%"></i><i style="--x:25%"></i><i style="--x:50%"></i><i style="--x:75%"></i><i style="--x:100%"></i></div>
+          <div class="filas">
+            <div class="fila" data-r="1" data-a="08:21" data-b="19:52"><p class="nm"><span>Vive en Santa Cruz de La Palma</span><em>08:21–19:52</em></p><div class="pista"><span class="barra"></span></div></div>
+            <div class="fila" data-r="2" data-a="11:12" data-b="15:53"><p class="nm"><span>Vive en Puntagorda, La Palma</span><em>11:12–15:53</em></p><div class="pista"><span class="barra"></span></div></div>
+            <div class="fila" data-r="3" data-a="10:04" data-b="14:19"><p class="nm"><span>Vive en Valverde o Frontera, El Hierro</span><em>10:04–14:19</em></p><div class="pista"><span class="barra"></span></div></div>
+            <div class="fila" data-r="4" data-a="09:27" data-b="16:40"><p class="nm"><span>Vive en San Sebastián de La Gomera</span><em>09:27–16:40</em></p><div class="pista"><span class="barra"></span></div></div>
+            <div class="fila" data-r="5" data-a="08:29" data-b="16:20" data-bus="06:20 16:30 19:25"><p class="nm"><span>Vive en Chamorga, Tenerife · puntos: guaguas</span><em>08:29–16:20</em></p><div class="pista"><span class="barra"></span></div></div>
           </div>
         </div>
+        <p class="fuente">Calculado con los horarios oficiales de guaguas, aviones y barcos del martes 15 de diciembre de 2026.</p>
       </div>
+      <div class="txts">
+        <div data-s="0"><p class="big">Depende de dónde vive.</p><p class="lead">Ninguna hora sirve para todos.</p></div>
+        <div data-s="1"><p class="num m"><span class="odo" data-odo="big">11 h 31 min</span></p><p class="lead">Desde Santa Cruz de La Palma, casi cualquier hora sirve.</p></div>
+        <div data-s="2"><p class="num m"><span class="odo" data-odo="big">4 h 41 min</span></p><p class="lead">Desde Puntagorda, misma isla y mismo hospital: menos de la mitad.</p></div>
+        <div data-s="3"><p class="num m"><span class="odo" data-odo="big">4 h 15 min</span></p><p class="lead">Desde El Hierro manda el avión.</p></div>
+        <div data-s="4"><p class="num m"><span class="odo" data-odo="big">7 h 13 min</span></p><p class="lead">Desde La Gomera, en barco, otra ventana.</p></div>
+        <div data-s="5"><p class="num m"><span class="odo" data-odo="big">3</span> guaguas al día</p><p class="lead">Chamorga está en Tenerife, la isla del hospital. Aun así, solo tiene tres guaguas al día (los puntos).</p></div>
+      </div>
+    </div>
+    <div class="track"><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div><div class="step"></div></div>
+  </section>
 
-      <div class="scen">
-        <h3>Con Cita con vuelta</h3>
-        <p class="sc-p">La agenda le ofrece las 10:30. Vuela el martes a las 8:00 y a las 15:30 está en casa.</p>
-        <div class="tl-row">
-          <div class="lane" aria-hidden="true">
-            <div class="part part-lun"><span class="day">Lunes 16/11</span><span class="home">En casa</span></div>
-            <div class="cut"></div>
-            <div class="part">
-              <span class="day">Martes 17/11</span>
-              <span class="lbl" style="--s:480">Ida</span><span class="seg fly" style="--s:480;--e:510"></span><span class="tm" style="--s:480">08:00</span>
-              <span class="seg wait" style="--s:510;--e:630"></span>
-              <span class="seg cita" style="--s:630;--e:750">Cita</span><span class="tm" style="--s:630">10:30</span>
-              <span class="seg wait" style="--s:750;--e:900"></span>
-              <span class="lbl" style="--s:900">Vuelta</span><span class="seg fly" style="--s:900;--e:930"></span><span class="tm" style="--s:900">15:00</span>
-              <span class="endm" style="--e:930">En casa 15:30</span>
-            </div>
-          </div>
-          <ol class="vt vt-src">
-            <li class="vt-day">Lunes 16/11</li>
-            <li class="vt-row is-end is-last"><span class="vt-t"></span><span class="vt-rail"></span><span class="vt-c">En casa</span></li>
-            <li class="vt-day">Martes 17/11</li>
-            <li class="vt-row is-fly"><span class="vt-t">08:00</span><span class="vt-rail"></span><span class="vt-c"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span>Vuelo NT605 La Palma → Tenerife Norte</span></span></li>
-            <li class="vt-row is-wait"><span class="vt-t">08:30</span><span class="vt-rail"></span><span class="vt-c">Guagua 020 y tranvía al HUC</span></li>
-            <li class="vt-row is-cita"><span class="vt-t">10:30</span><span class="vt-rail"></span><span class="vt-c"><svg class="ic" aria-hidden="true"><use href="#i-hosp"/></svg><span>Cita en el HUC</span></span></li>
-            <li class="vt-row is-wait"><span class="vt-t">12:30</span><span class="vt-rail"></span><span class="vt-c">Traslado y espera</span></li>
-            <li class="vt-row is-fly"><span class="vt-t">15:00</span><span class="vt-rail"></span><span class="vt-c"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><span>Vuelo NT650 Tenerife Norte → La Palma</span></span></li>
-            <li class="vt-row is-end is-last"><span class="vt-t">15:30</span><span class="vt-rail"></span><span class="vt-c">En La Palma. Cena en casa.</span></li>
-          </ol>
-          <div class="tl-cost">
-            <p class="k">Coste para el SCS</p>
-            <p class="sum ok">0,00 €</p>
-            <p class="small muted">Ninguna noche fuera, 1 día</p>
-          </div>
+  <!-- 13 Algoritmo -->
+  <section class="pin" data-n="3" id="m15">
+    <span class="nodo v t" data-c="verde"></span>
+    <div class="stage">
+      <div></div>
+      <div class="vis algo" id="algo" role="img" aria-label="Los datos del viaje entran en el algoritmo, que calcula la ventana de Carmen y la envía al hospital">
+        <svg class="cables" aria-hidden="true"><defs><marker id="punta-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z"/></marker></defs><g class="cs"></g><path class="f f1"/><path class="f f2"/></svg>
+        <div class="factores"><span class="chip" style="--i:0">su pueblo</span><span class="chip" style="--i:1">guagua</span><span class="chip" style="--i:2">avión o barco</span><span class="chip" style="--i:3">transbordos</span><span class="chip" style="--i:4">facturación del vuelo</span><span class="chip" style="--i:5">hospital de referencia</span><span class="chip" style="--i:6">duración de la consulta</span><span class="chip" style="--i:7">día de la semana</span></div>
+        <div class="motor"><b>Algoritmo</b><span>Cita con vuelta</span></div>
+        <div class="salida">
+          <p class="nm">Ventana de Carmen</p>
+          <div class="vbar"><span></span></div>
+          <p class="vt">11:12 – 15:53</p>
+        </div>
+        <div class="envio">
+          <span class="api">API</span>
+          <svg class="dib hosp" viewBox="0 0 100 70" aria-hidden="true"><path d="M14 66V22h72v44M8 66h84M30 22V8h40v14"/><path class="ac" d="M46 11h8v4h4v6h-4v4h-8v-4h-4v-6h4z"/><path d="M22 32h10v8H22zM45 32h10v8H45zM68 32h10v8H68zM22 48h10v8H22zM68 48h10v8H68zM44 66V50h12v16"/></svg>
+          <p>Cita para Carmen<br><b>entre 11:12 y 15:53</b></p>
         </div>
       </div>
-
-      <ul class="legend" aria-hidden="true">
-        <li><span class="sw fly"></span>Vuelo</li>
-        <li><span class="sw cita"></span>Cita</li>
-        <li><span class="sw wait"></span>Traslado y espera</li>
-        <li><span class="sw night"></span>Noche fuera de casa</li>
-      </ul>
-      <div class="result">
-        <p class="result-big">Una noche menos y hasta <span class="num">145,94 €</span> menos por persona.</p>
-        <p class="small muted mt2">Antonio viaja con un acompañante autorizado: hasta 291,88 €. Los billetes de avión los paga el SCS en los dos casos y no se incluyen.</p>
+      <div class="txts">
+        <div data-s="0"><p class="palabra">No hay regla fija.</p><p class="lead">Cada persona tiene su propia ventana. Hay que calcularla, puerta a puerta.</p></div>
+        <div data-s="1"><p class="big">Nuestro algoritmo lo junta todo.</p><p class="lead">Y calcula la ventana de cada persona.</p><p class="peq">Sin diagnóstico ni historia clínica, para proteger sus datos.</p></div>
+        <div data-s="2"><p class="big">El hospital recibe su ventana.</p><p class="lead">Y le da la cita dentro de ella.</p><p class="peq">Conexión directa con el sistema de citas (API).</p></div>
       </div>
+    </div>
+    <div class="track"><div class="step"></div><div class="step"></div><div class="step"></div></div>
+  </section>
+
+  <!-- 17 Carmens Uhrzeit -->
+  <section class="row st">
+    <div class="mini">
+      <div class="fila" style="opacity:1;margin-top:2.2rem" data-a="11:12" data-b="15:53"><div class="pista"><span class="barra" style="scale:1"></span><span class="mk2 lo" data-x="10:57"><b>10:57</b></span><span class="mk2 am" data-x="11:30"><b>11:30</b></span></div></div>
+    </div>
+    <div>
+      <p class="num"><span class="odo" data-odo="big">11:30</span></p>
+      <p class="lead">La hora que le da el hospital, dentro de su ventana.</p>
+      <p class="peq">Llega al hospital a las 10:57: media hora antes.</p>
+    </div>
+    <span class="nodo v"></span>
+  </section>
+
+  <!-- 18 Derselbe Dienstag -->
+  <section class="dia">
+    <div class="row paso"><svg class="dib" viewBox="0 0 100 70" aria-hidden="true"><rect x="6" y="14" width="86" height="38" rx="6"/><path class="ac" d="M14 22h16v12H14z"/><path d="M36 22h16v12H36zM58 22h16v12H58zM80 22h6v22"/><path d="M6 42h74"/><circle cx="24" cy="56" r="7"/><circle cx="72" cy="56" r="7"/><path d="M2 63h96"/></svg>
+      <div><p class="hora"><span class="odo">06:25</span></p><p class="lbl">Guagua desde Puntagorda</p></div><span class="nodo v"></span></div>
+    <div class="row paso"><svg class="dib" viewBox="0 0 100 70" aria-hidden="true"><path d="M8 40l14-2 54-4c10 0 18 3 18 7s-8 6-18 6l-50 1-10 2z"/><path d="M44 36l14-24h8l-6 24M46 47l10 16h7l-4-17M8 40l-2-14h7l9 12"/><path class="ac" d="M80 38h8v4h-8z"/><path d="M2 66h96"/></svg>
+      <div><p class="hora"><span class="odo">10:00</span></p><p class="lbl">Avión a Tenerife Norte</p></div><span class="nodo v"></span></div>
+    <div class="row paso"><svg class="dib" viewBox="0 0 100 70" aria-hidden="true"><path d="M14 66V22h72v44M8 66h84M30 22V8h40v14"/><path class="ac" d="M46 11h8v4h4v6h-4v4h-8v-4h-4v-6h4z"/><path d="M22 32h10v8H22zM45 32h10v8H45zM68 32h10v8H68zM22 48h10v8H22zM68 48h10v8H68zM44 66V50h12v16"/></svg>
+      <div><p class="hora"><span class="odo">10:57</span></p><p class="lbl">Hospital Universitario de Canarias</p></div><span class="nodo v"></span></div>
+    <div class="row paso"><svg class="dib" viewBox="0 0 100 70" aria-hidden="true"><circle class="ac" cx="50" cy="34" r="28"/><path d="M50 12v4M50 52v4M28 34h4M68 34h4M50 34V18M50 34l9 6"/><path d="M8 66h84"/></svg>
+      <div><p class="hora"><span class="odo">11:30</span></p><p class="lbl">Consulta</p></div><span class="nodo v"></span></div>
+    <div class="row paso"><svg class="dib" viewBox="0 0 100 70" aria-hidden="true" style="transform:scaleX(-1)"><path d="M8 40l14-2 54-4c10 0 18 3 18 7s-8 6-18 6l-50 1-10 2z"/><path d="M44 36l14-24h8l-6 24M46 47l10 16h7l-4-17M8 40l-2-14h7l9 12"/><path class="ac" d="M80 38h8v4h-8z"/><path d="M2 66h96"/></svg>
+      <div><p class="hora"><span class="odo">14:00</span></p><p class="lbl">Avión de vuelta</p></div><span class="nodo v"></span></div>
+    <div class="row st encasa">
+      <svg class="dib casa" viewBox="0 0 120 100" aria-hidden="true"><path d="M18 96V48L60 14l42 34v48M6 58L60 6l54 52M2 96h116"/><path d="M50 96V68h20v28"/><path class="ac" d="M28 58h14v14H28zM78 58h14v14H78z"/></svg>
+      <div>
+        <p class="hora num"><span class="odo" data-odo="big">≈18:10</span></p>
+        <p class="palabra">En casa</p>
+        <p class="lead">El mismo martes, Carmen dormiría en su cama.</p>
+      </div>
+      <div class="tres" role="text" aria-label="1 día, 0 noches fuera, 60 minutos de consulta" style="color:var(--verde-t)">
+        <div><span class="n"><span class="odo" data-odo="big">1</span></span><span class="u">día</span></div>
+        <span class="dot" aria-hidden="true">·</span>
+        <div><span class="n"><span class="odo" data-odo="big">0</span></span><span class="u">noches fuera</span></div>
+        <span class="dot" aria-hidden="true">·</span>
+        <div><span class="n"><span class="odo" data-odo="big">60</span></span><span class="u">min de consulta</span></div>
+      </div>
+      <span class="nodo v"></span>
     </div>
   </section>
 
-  <section class="blk" aria-labelledby="h-solo">
-    <h2 id="h-solo">No es solo Antonio</h2>
-    <div class="facts">
-      <div class="fact"><span class="big-n">20.572</span><p>pacientes de islas no capitalinas viajaron al médico en 2023</p></div>
-      <div class="fact"><span class="big-n">54.691</span><p>traslados autorizados ese año</p></div>
+  <!-- 19 Änderung -->
+  <section class="row st k">
+    <div>
+      <p class="peq" style="margin:0 0 .6rem">Una de las mayores preocupaciones de quienes viajan:</p>
+      <p class="cita">«que me cambien la cita y no lo comuniquen, sino cuando llego a Tenerife»</p>
     </div>
-    <p class="src">Datos de la Secretaría General del SCS publicados por Atlántico Hoy el 07/10/2024 (<a href="https://www.atlanticohoy.com/sociedad/pacientes-islas-capitalinas-canarias_1537160_102.html" target="_blank" rel="noopener">atlanticohoy.com</a>).</p>
-    <details>
-      <summary><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Cómo se calculan los importes</summary>
-      <div class="det-body">
-        <p>Solo cuando hay que pernoctar, el SCS compensa al paciente, y al acompañante si lo autoriza (menores de edad o personas que necesitan ayuda), con un máximo por persona y día de 106,94 € de alojamiento y 39,00 € de manutención, contra factura (compensaciones desde el 01/01/2026, Orden de 2 de julio de 2026, BOC n.º 140, <a href="https://www3.gobiernodecanarias.org/sanidad/scs/contenidoGenerico.jsp?idDocument=69bab29c-3a3e-11de-ac1c-2ff2cc426c4d&amp;idCarpeta=ae273cd1-b385-11e9-82f7-8d5cff9227e6" target="_blank" rel="noopener">gobiernodecanarias.org</a>).</p>
-        <p>Por persona y noche evitada: hasta 106,94 € + 39,00 € = <span class="num">145,94 €</span>. Antonio y su acompañante: hasta <span class="num">291,88 €</span>.</p>
-        <p>Si vuelve el mismo día no hay alojamiento ni manutención (Decreto 173/2009, art. 8.1). Los billetes se pagan igual.</p>
-      </div>
-    </details>
+    <span class="nodo v"></span>
+  </section>
+  <section class="row st cambio-row">
+    <div class="movil2"><svg class="dib" viewBox="0 0 112 190" aria-hidden="true"><rect x="3" y="2" width="106" height="186" rx="14"/><path d="M3 24h106M3 162h106M48 175h16"/></svg><p class="aviso">Cambio de vuelo: cita recalculada</p></div>
+    <div>
+      <p class="num-de"><span class="odo" data-odo="big">10</span> de 11</p>
+      <p class="lead">personas encuestadas piden avisos de retrasos y cancelaciones.</p>
+      <p class="peq">Si cambia un vuelo, la cita se recalcula sola.</p>
+    </div>
+    <span class="nodo v"></span>
   </section>
 
-  <nav class="pager" aria-label="Paso siguiente">
-    <a class="pg-next" href="#propuesta" rel="next">Siguiente: Qué propongo construir<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-  </nav>
-</section>
-
-<!-- ============ 2 · Qué propongo construir ============ -->
-<section id="p-propuesta" data-page class="page" aria-labelledby="t2">
-  <h1 id="t2" tabindex="-1">Qué propongo construir</h1>
-  <p class="lead">Una regla en la agenda del hospital: a quien viene de otra isla solo se le ofrecen horas con vuelta el mismo día. La reserva llega sola a su agencia.</p>
-
-  <ol class="flow" aria-label="Cómo funciona">
-    <li><span class="step" aria-hidden="true">1</span>El hospital cita</li>
-    <li><span class="step" aria-hidden="true">2</span>El paciente recibe el plan</li>
-    <li><span class="step" aria-hidden="true">3</span>Un clic en «Confirmar»</li>
-    <li><span class="step" aria-hidden="true">4</span>Se mide</li>
-  </ol>
-
-  <section class="blk" aria-labelledby="h-vs">
-    <h2 id="h-vs">Esta página y el sistema completo</h2>
-    <div class="duo">
-      <div class="box box-demo">
-        <h3>Esta página</h3>
-        <p>Una demostración para entender la idea en un minuto.</p>
-        <ul class="dots">
-          <li>Vuelos reales de Binter La Palma ↔ Tenerife Norte del 17/11/2026.</li>
-          <li>Un SMS simulado.</li>
-          <li>Un paciente de ejemplo y una reserva simulada.</li>
-          <li>Sin cambios de billete.</li>
-          <li>Un contador de la demostración.</li>
-        </ul>
-      </div>
-      <div class="box box-full">
-        <h3>El sistema completo</h3>
-        <p>Un servicio real dentro del SCS.</p>
-        <div class="feats">
-          <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><div><h4>Vuelos y barcos</h4><p>Un motor que cruza en tiempo real la agenda de cada hospital con todos los vuelos y barcos de las cinco islas no capitalinas.</p></div></div>
-          <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><div><h4>Aviso al paciente</h4><p>Conectado al SMS de citas que el SCS ya usa en todos sus hospitales.</p></div></div>
-          <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><div><h4>Reserva</h4><p>Orden de reserva automática a la agencia que elige el paciente, que emite y verifica el descuento de residente.</p></div></div>
-          <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><div><h4>Cambios</h4><p>Cambio automático de billete si cambia la cita o se cancela un vuelo o un barco.</p></div></div>
-          <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><div><h4>Medición</h4><p>Un panel que mide las noches evitadas por isla y muestra qué conexiones faltan.</p></div></div>
-          <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><div><h4>Datos</h4><p>Datos tratados dentro del SCS, conforme al RGPD y al Esquema Nacional de Seguridad.</p></div></div>
-        </div>
-      </div>
+  <!-- 20 Cabildos -->
+  <section class="row st">
+    <svg class="mapa" viewBox="0 0 400 170" role="img" aria-label="Esquema de las ocho islas">
+            <path style="--i:0" d="M30 20L42 30 44 55 38 80 32 92 26 70 22 45Z"/>
+            <path style="--i:1" d="M8 150L30 138 44 145 36 160 24 156 14 162Z"/>
+            <path style="--i:2" d="M78 108L92 104 100 114 96 128 82 130 74 120Z"/>
+            <path style="--i:3" d="M118 100L150 82 182 64 190 70 172 92 160 118 140 128 124 118Z"/>
+            <path style="--i:4" d="M210 112L226 100 244 106 250 124 240 142 220 146 208 132Z"/>
+            <path style="--i:5" d="M300 112L318 90 340 62 356 50 360 58 346 84 330 104 314 124 296 132 288 128Z"/>
+            <path style="--i:6" d="M350 40L372 22 386 14 392 20 380 36 362 50 352 52Z"/>
+            <path style="--i:7" d="M376 7L385 4 388 9 379 11Z"/>
+          </svg>
+    <div>
+      <p class="big">Cada Cabildo vería dónde una guagua más evita una noche fuera.</p>
     </div>
+    <span class="nodo v"></span>
   </section>
 
-  <section class="pilot" aria-labelledby="h-pilot">
-    <h2 id="h-pilot">Primer paso: un piloto La Palma → HUC</h2>
-    <p>Tres meses para medir con datos reales cuántas noches se evitan y cuánto ahorra el SCS.</p>
+  <!-- 21 Tagessatz -->
+  <section class="row st con-imp">
+    <svg class="dib cama2" viewBox="0 0 220 120" aria-hidden="true">
+      <path d="M6 112V40M214 112V72M6 88h208M6 72h208"/><rect x="18" y="52" width="44" height="20" rx="8"/>
+      <path d="M150 72V44l22-14h30v26l-22 16"/><circle cx="182" cy="42" r="4"/><path d="M14 112h12M194 112h12"/>
+    </svg>
+    <div>
+      <p class="num m"><span style="font-size:.4em">hasta </span><span class="odo" data-odo="big">145,94</span> €</p>
+      <p class="lead">paga el SCS por persona y día cuando hay que dormir fuera. Un 41 % más que en 2018.</p>
+      <p class="peq">Cada noche que se evita es dinero público ahorrado y una noche más en casa.</p>
+      <p class="fuente">Orden de 2 de julio de 2026, BOC n.º 140 (alojamiento 106,94 € + manutención 39,00 €); Gobierno de Canarias, 14.07.2026.</p>
+    </div>
+    <span class="nodo v"></span>
   </section>
 
-  <section class="blk" aria-labelledby="h-puerta">
-    <h2 id="h-puerta">Siguiente fase: de la puerta de casa al hospital</h2>
-    <p class="mt2">El vuelo es solo una parte del viaje. Desde muchos pueblos, la primera guagua puede no llegar a tiempo al primer vuelo o al primer barco. Por eso el plan crece en tres capas.</p>
-    <div class="feats mt3">
-      <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg><div><h4>1. Cita con vuelta</h4><p>La cita se ajusta al vuelo o al barco, y la reserva llega sola a la agencia.</p></div></div>
-      <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><div><h4>2. Plan puerta a puerta</h4><p>El SMS incluye la guagua desde el municipio del paciente hasta el aeropuerto o el puerto, y desde la llegada hasta el hospital.</p></div></div>
-      <div class="feat"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><div><h4>3. Transporte compartido a demanda</h4><p>Si varios pacientes del mismo municipio viajan el mismo día y no hay guagua a tiempo, un taxi o un microbús adaptado los recoge juntos. Sirve sobre todo para personas mayores o con movilidad reducida.</p></div></div>
+  <!-- 22 Haushalt -->
+  <section class="row st con-imp">
+    <div>
+      <p class="num"><span class="odo" data-odo="big">3,9</span> M€</p>
+      <p class="lead">previstos para 2026 en dietas por desplazamiento, alojamiento y manutención.</p>
+      <p class="fuente">Gobierno de Canarias, 06.11.2025.</p>
     </div>
-    <ul class="dots mt3">
-      <li>El SCS ya paga hoy el trayecto por tierra de casa al aeropuerto o al puerto (Decreto 173/2009, art. 7.2.b), pero caso a caso y después del viaje.</li>
-      <li>Desde la Ley 4/2025, el transporte a la demanda en Canarias puede contratarse por plaza, y los taxis con licencia pueden prestarlo (Ley 13/2007, arts. 67 y 68).</li>
-      <li>Encaja con MOVIC, que prioriza el transporte a la demanda en zonas de baja densidad.</li>
-      <li>Socios naturales: el Cabildo (guaguas y taxis), la Cátedra de Economía y Movilidad de la ULL (estudio y evaluación) y el SCS (citas y datos).</li>
-    </ul>
-    <p class="mt3"><a href="Cita_con_vuelta_ficha.pdf" target="_blank" rel="noopener">Ficha del piloto en PDF (una página)</a></p>
+    <span class="nodo v"></span>
   </section>
 
-  <nav class="pager" aria-label="Pasos">
-    <a class="pg-prev" href="#problema" rel="prev"><svg class="ic flip" aria-hidden="true"><use href="#i-arrow"/></svg>Anterior: Cita con vuelta</a>
-    <a class="pg-next" href="#demo" rel="next">Siguiente: Pruébalo<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-  </nav>
-</section>
-
-<!-- ============ 3 · Pruébalo ============ -->
-<section id="p-demo" data-page class="page" aria-labelledby="t3">
-  <h1 id="t3" tabindex="-1">Pruébalo</h1>
-  <p class="lead">Eres el personal de citas del HUC. Elige una hora para Antonio.</p>
-
-  <div class="demo">
-    <section class="card agenda" aria-labelledby="h-agenda">
-      <h2 id="h-agenda"><span class="step" aria-hidden="true">1</span>El hospital cita</h2>
-      <p class="mt2">Paciente de ejemplo: Antonio G., de Los Llanos de Aridane (La Palma). Viene con 1 acompañante.</p>
-      <p class="small muted mt1">Agenda del Hospital Universitario de Canarias (HUC), martes 17/11/2026. El Hierro y La Gomera: próximamente.</p>
-      <div class="modes" role="group" aria-label="Modo de agenda">
-        <button type="button" id="mode-hoy" aria-pressed="false">Agenda de hoy</button>
-        <button type="button" id="mode-cv" aria-pressed="true">Con Cita con vuelta</button>
-      </div>
-      <p class="key" id="key" aria-hidden="true"></p>
-      <div class="slots" role="group" aria-label="Horas libres del martes 17/11/2026">
-        <h3 class="col-h" id="h-am">Mañana</h3><ul id="slots-am" aria-labelledby="h-am"></ul>
-        <h3 class="col-h" id="h-pm">Tarde</h3><ul id="slots-pm" aria-labelledby="h-pm"></ul>
-      </div>
-      <p class="why" id="why" aria-live="polite"></p>
-    </section>
-
-    <div class="demo-side">
-      <section aria-labelledby="h-sms">
-        <h2 id="h-sms"><span class="step" aria-hidden="true">2</span>El paciente recibe el plan</h2>
-        <p class="small muted mt1">Así lo ve Antonio en su móvil.</p>
-        <div class="sms mt3" id="sms-card">
-          <p class="sms-head"><span>SMS de citas del hospital</span><span class="num">09:41</span></p>
-          <div class="sms-body" id="sms" aria-live="polite"><p class="muted">Elige una hora en la agenda.</p></div>
-        </div>
-      </section>
-      <section class="mt4" aria-labelledby="h-orden">
-        <h2 id="h-orden"><span class="step" aria-hidden="true">3</span>Un clic en «Confirmar»</h2>
-        <div id="order" class="mt3"><p class="muted">Aparece cuando el paciente pulsa «Confirmar».</p></div>
-      </section>
+  <!-- 21/22 Ersatz ohne Beträge -->
+  <section class="row st sin-imp">
+    <div>
+      <p class="palabra">Solo con noche</p>
+      <p class="lead">El SCS paga alojamiento y manutención solo cuando es necesario pernoctar.</p>
+      <p class="fuente">Orden de 2 de julio de 2026, BOC n.º 140.</p>
     </div>
-  </div>
-
-  <section class="card blk" aria-labelledby="h-medida">
-    <h2 id="h-medida"><span class="step" aria-hidden="true">4</span>Se mide</h2>
-    <div class="figs">
-      <div><p class="fig-k">Noches evitadas</p><p class="fig-v" id="n" aria-live="polite">0</p></div>
-      <div><p class="fig-k">Ahorro para el SCS</p><p class="fig-v ok" id="eur" aria-live="polite">0,00 €</p></div>
-    </div>
-    <p class="payback">Cada noche evitada es dinero que el SCS no gasta y una noche más en casa.</p>
-    <p class="small muted mt2">Por noche evitada: hasta 145,94 € por persona (106,94 € alojamiento + 39,00 € manutención). Antonio viaja con acompañante autorizado: hasta 291,88 €. Cada confirmación en esta página suma una noche.</p>
+    <span class="nodo v"></span>
   </section>
 
-  <details>
-    <summary><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Supuestos del cálculo</summary>
-    <div class="det-body">
-      <ul>
-        <li>Desde el aterrizaje hasta la consulta: 2 h (salida del avión, guagua 020 y tranvía al HUC, margen).</li>
-        <li>Duración de la cita: hasta 2 h. Después, 45 min de traslado al aeropuerto y 45 min de antelación al vuelo, más 30 min de margen.</li>
-        <li>Vuelta como tarde en el vuelo de las 20:00, para llegar a casa a una hora razonable.</li>
-        <li>Ventana resultante La Palma → HUC: citas de 9:30 a 16:00.</li>
-      </ul>
+  <!-- 23 Die Zahl, die fehlt -->
+  <section class="row st">
+    <p class="num"><span class="giro" id="giro" role="text" aria-label="sin cifra"><span class="q">?</span></span></p>
+    <div>
+      <p class="lead">¿Cuántas noches se deben solo a la hora de la cita? No hay cifra pública. Nosotros podemos calcularla.</p>
     </div>
-  </details>
+    <span class="nodo v"></span>
+  </section>
 
-  <nav class="pager" aria-label="Pasos">
-    <a class="pg-prev" href="#propuesta" rel="prev"><svg class="ic flip" aria-hidden="true"><use href="#i-arrow"/></svg>Anterior: Qué propongo construir</a>
-    <a class="pg-home" href="#problema">Volver al inicio</a>
-  </nav>
-</section>
+  <!-- 24 Auftrag -->
+  <section class="row st">
+    <div class="once" id="once" role="img" aria-label="Once personas encuestadas"></div>
+    <div>
+      <p class="num-de"><span class="odo" data-odo="big">11</span> de 11</p>
+      <p class="lead">consideran importante que Cita con vuelta esté integrado en el SCS.</p>
+      <p class="peq">Y las 11 lo ven útil.</p>
+    </div>
+    <span class="nodo v"></span>
+  </section>
 
-<footer class="foot">
-  <p>Fuentes: horarios Binter SPC–TFN del 17/11/2026 (<a href="https://www.bintercanarias.com/es/vuelos-baratos/spc/tfn/2026-11-17/2026-11-17" target="_blank" rel="noopener">bintercanarias.com</a>); compensaciones del SCS desde el 01/01/2026, Orden de 2 de julio de 2026, BOC n.º 140 (<a href="https://www3.gobiernodecanarias.org/sanidad/scs/contenidoGenerico.jsp?idDocument=69bab29c-3a3e-11de-ac1c-2ff2cc426c4d&amp;idCarpeta=ae273cd1-b385-11e9-82f7-8d5cff9227e6" target="_blank" rel="noopener">gobiernodecanarias.org</a>); pacientes y traslados 2023, Secretaría General del SCS vía Atlántico Hoy (<a href="https://www.atlanticohoy.com/sociedad/pacientes-islas-capitalinas-canarias_1537160_102.html" target="_blank" rel="noopener">atlanticohoy.com</a>); contrato menor, Ley 9/2017 (<a href="https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902" target="_blank" rel="noopener">boe.es</a>).</p>
-  <p>Prototipo de demostración. No está conectado a ningún sistema del SCS, de Binter ni de ninguna agencia.</p>
-</footer>
+  <!-- 25 Schluss -->
+  <section class="row st ende">
+    <svg class="casa3" viewBox="0 0 120 100" aria-hidden="true">
+      <path class="linea" d="M2 96h116M102 96V48L60 14 18 48v48M6 58L60 6l54 52M50 96V68h20v28"/>
+      <path class="vent" d="M78 58h14v14H78z"/>
+    </svg>
+    <div>
+      <p class="lema">Que se adapte la hora, no la persona.</p>
+    </div>
+    <p class="big" style="font-size:clamp(2.6rem,11vw,4.6rem)">Esto tiene que cambiar.</p>
+    <div style="display:flex;gap:1.2rem;align-items:flex-end;flex-wrap:wrap">
+      <svg class="dib diploma" viewBox="0 0 150 106" aria-hidden="true">
+        <rect x="2" y="2" width="146" height="102"/><rect x="9" y="9" width="132" height="88"/>
+        <path d="M40 30h70M30 44h90M30 54h90M30 64h60M30 82h30M90 82h30"/>
+        <circle class="ac" cx="118" cy="72" r="10"/><path d="M112 80l-4 14 6-4 4 6 2-12M124 80l4 14-6-4-4 6"/>
+      </svg>
+      <div><p class="big" style="font-size:clamp(1.7rem,7vw,2.6rem)">Propuesta ganadora · Reto Archipiélago 2026</p>
+      <p class="big" style="font-size:clamp(2.6rem,11vw,4.6rem);margin-top:.6rem;color:var(--verde-t)">Traemos la solución.</p></div>
+    </div>
+    <div><p class="firma">Simón Bodenhagen Rodríguez</p>
+    <p class="peq" style="margin-top:.2rem">Aulas al Mar: Movilidad &amp; Infraestructuras · Universidad de La Laguna · 10.11.2026</p></div>
+    <span class="nodo v"></span>
+  </section>
 </main>
-</div>
+
+<footer>
+  <h2>Fuentes y notas</h2>
+  <ul>
+    <li>Carmen es una persona ficticia. Sus horarios son reales y corresponden al martes 15.12.2026. La hora de su cita (09:00) es un ejemplo.</li>
+    <li>Ventanas de cita y trayectos: cálculo propio con los horarios publicados de TILP (PDF de 28.09.2026, tiempos de recorrido aproximados), TransHierro (cuadros de marzo de 2025), Binter, Fred. Olsen Express y TITSA (GTFS, archivos de 02.12.2026), consultados el 03.12.2026. Supuestos: consulta de 60 min; llegada a la parada del hospital 15 min antes de la cita; 10 min del hospital a la parada; 10 min para salir del aeropuerto; 15 min a pie del muelle a la estación de Los Cristianos; transbordos de al menos 10 min; vigencia en diciembre de los cuadros de TransHierro. Facturación de Binter: 30 min antes del vuelo. Sábados, domingos y festivos: TILP, línea 110.</li>
+    <li>Hospital de referencia: Orden de 29 de marzo de 2010 (BOC n.º 87). La Palma: Hospital Universitario de Canarias (HUC). El Hierro, La Gomera y Anaga: Hospital Universitario Nuestra Señora de Candelaria (HUNSC).</li>
+    <li>Viaje el día anterior: Instrucción n.º 20/13 del Servicio Canario de la Salud (SCS), regla 4.3.</li>
+    <li>Reembolso con facturas originales: SCS, «Compensaciones por alojamiento, manutención y desplazamiento», actualizado el 06.10.2026, consultado el 05.12.2026.</li>
+    <li>Encuesta propia «Optimización de los desplazamientos sanitarios entre islas», 4–5 de diciembre de 2026: 11 respuestas de La Palma, 7 de ellas de personas que viajaron en los últimos 12 meses. Son voces directas de personas que viajan por motivos médicos, no una estadística de Canarias. Gasto extra por viaje: 3 de 7 entre 51 y 100 €, 3 de 7 más de 100 €, 1 no lo sabe.</li>
+    <li>Acompañante: el SCS cubre también su billete y sus dietas (Instrucción n.º 20/13 del SCS, regla 4.2).</li>
+    <li>40.320 personas en 2024 (más de 21.800 pacientes y 18.400 acompañantes): consejera de Sanidad, Parlamento de Canarias, Diario de Sesiones n.º 77, 13.05.2025.</li>
+    <li class="con-imp">Hasta 145,94 € por persona y día (alojamiento 106,94 € + manutención 39,00 €; menos si el alojamiento está subvencionado o incluye comidas), cuando es necesario pernoctar: Orden de 2 de julio de 2026, BOC n.º 140 de 14.07.2026. Incremento del 41,18 % (de 103,37 € en 2018 a 145,94 €): Gobierno de Canarias, nota de 14.07.2026.</li>
+    <li class="con-imp">3,9 millones de euros para dietas por desplazamiento, alojamiento y manutención: Gobierno de Canarias, presupuesto del SCS para 2026, nota de 06.11.2025.</li>
+    <li>Noches debidas solo a la hora de la cita: sin cifra en las fuentes consultadas (SCS, Parlamento de Canarias, ISTAC, datos.canarias.es), consultas del 03 al 05.12.2026.</li>
+    <li>Trayecto de Carmen: guaguas TILP 110, 300 y 500 y vuelo Binter de las 10:00 (el primero que alcanza con 30 min de facturación). Chamorga: TITSA, línea 947. Margen en el hospital: 6 de 11 personas encuestadas piden entre 30 y 60 min.</li>
+    <li>Las citas entre comillas son respuestas literales y anónimas de la encuesta.</li>
+    <li>Propuesta ganadora del Reto Archipiélago: diploma de 10.11.2026, jornada «Aulas al Mar: Movilidad &amp; Infraestructuras», Universidad de La Laguna.</li>
+    <li>La solución descrita es una propuesta. El algoritmo, el aviso de cambio, el mapa de las islas y la masa de figuras bajo 40.320 son esquemas.</li>
+  </ul>
+  <p class="marca">Propuesta · Prototipo</p>
+</footer>
 
 <script>
 (() => {
-  document.documentElement.lang = "es";
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const hm = t => { const [h, m] = t.split(':').map(Number); return h + m / 60; };
+  const X = (t, a = 6, b = 22) => ((hm(t) - a) / (b - a) * 100).toFixed(2) + '%';
 
-  // Router: #problema, #propuesta, #demo (alias antiguos #idea, #prueba).
-  // Las secciones llevan id "p-…" para que el navegador no salte al fragmento al cargar.
-  const ALIAS = { idea: "problema", prueba: "demo" };
-  const pages = [...document.querySelectorAll("[data-page]")];
-  function route(moveFocus) {
-    let id = decodeURIComponent(location.hash.slice(1));
-    id = ALIAS[id] || id;
-    if (!pages.some(p => p.id === "p-" + id)) id = "problema";
-    pages.forEach(p => { p.hidden = p.id !== "p-" + id; });
-    document.querySelectorAll(".site-nav a").forEach(a => {
-      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
-    });
-    window.scrollTo(0, 0);
-    if (moveFocus) document.querySelector("#p-" + id + " h1").focus({ preventScroll: true });
-  }
-  window.addEventListener("hashchange", () => route(true));
-  route(false);
-
-  // Binter, martes 17/11/2026, vuelos directos.
-  const IDA = [{ n: "NT603", dep: "07:00", arr: "07:30" }, { n: "NT605", dep: "08:00", arr: "08:30" }];
-  const VUELTA = [
-    { n: "NT650", dep: "15:00", arr: "15:30" }, { n: "NT680", dep: "19:00", arr: "19:30" },
-    { n: "NT688", dep: "20:00", arr: "20:30" }, { n: "NT686", dep: "21:00", arr: "21:30" },
-    { n: "NT678", dep: "22:15", arr: "22:45" },
-  ];
-  const TO_CITA = 120, AFTER = 120 + 45 + 45 + 30, LAST_RETURN = "20:00";
-  const NIGHT = 2 * (106.94 + 39.00);
-  const min = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-  const hhmm = x => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0");
-  const eur = v => v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-
-  function plan(cita) {
-    const c = min(cita);
-    const ida = [...IDA].reverse().find(f => min(f.arr) + TO_CITA <= c);
-    const vuelta = VUELTA.find(f => min(f.dep) >= c + AFTER && min(f.dep) <= min(LAST_RETURN));
-    return { ida, vuelta };
-  }
-  function reason(cita, p) {
-    if (!p.ida) return `El primer vuelo aterriza a las ${IDA[0].arr}: no da tiempo a llegar a las ${cita}. Hay que volar la víspera y dormir en Tenerife.`;
-    if (!p.vuelta) return `Tras una cita a las ${cita} no queda vuelo de vuelta hasta las ${LAST_RETURN}. Hay que dormir en Tenerife.`;
-    return `Ida ${p.ida.n} ${p.ida.dep}, vuelta ${p.vuelta.n} ${p.vuelta.dep}. Antonio y su acompañante vuelven a casa el mismo día.`;
-  }
-
-  const TIMES = []; for (let t = min("08:00"); t <= min("17:30"); t += 30) TIMES.push(hhmm(t));
-
-  // Asserts: the window matches the proposal text (9:30–16:00).
-  console.assert(!plan("09:00").ida && plan("09:30").ida.n === "NT603", "inicio ventana");
-  console.assert(plan("10:30").ida.n === "NT605" && plan("10:30").vuelta.n === "NT650", "plan 10:30");
-  console.assert(plan("16:00").vuelta.n === "NT688" && !plan("16:30").vuelta, "fin ventana");
-  console.assert(Math.abs(NIGHT - 291.88) < 1e-9, "importes");
-  console.assert(Math.abs(2 * 106.94 - 213.88) < 1e-9 && 2 * 39.00 === 78, "importes página 1");
-  console.assert(TIMES.length === 20 && plan("08:00").vuelta.n === "NT650", "agenda y vuelta de hoy");
-
-  const icon = id => `<svg class="ic" aria-hidden="true"><use href="#${id}"/></svg>`;
-  const el = id => document.getElementById(id);
-  const ORDER_EMPTY = `<p class="muted">Aparece cuando el paciente pulsa «Confirmar».</p>`;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const narrow = window.matchMedia("(max-width: 959px)");
-  let mode = "cv", selected = null, nights = 0;
-  const confirmed = new Set();
-
-  function renderSlots() {
-    const am = el("slots-am"), pm = el("slots-pm");
-    am.textContent = ""; pm.textContent = "";
-    el("key").innerHTML = mode === "hoy"
-      ? `<span>Hoy todas las horas libres parecen iguales.</span>`
-      : `<span><span class="dot ok"></span>Vuelve el mismo día</span><span><span class="dot off"></span>Obliga a dormir fuera</span>`;
-    TIMES.forEach(t => {
-      const p = plan(t), ok = !!(p.ida && p.vuelta), off = mode === "cv" && !ok;
-      const li = document.createElement("li"), b = document.createElement("button");
-      b.type = "button"; b.dataset.t = t;
-      b.className = "slot " + (mode === "hoy" ? "is-free" : ok ? "is-ok" : "is-off");
-      if (off) b.setAttribute("aria-disabled", "true");
-      else b.setAttribute("aria-pressed", String(selected === t));
-      const state = mode === "hoy" ? "libre" : ok ? "vuelve el mismo día" : p.ida ? "sin vuelo de vuelta" : "sin vuelo de ida a tiempo";
-      b.setAttribute("aria-label", `${t}, ${state}`);
-      b.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="slot-t">${t}</span>`;
-      // Red rows select nothing; the reason goes to the status line (replaces the old hover tooltip).
-      b.addEventListener("click", () => { if (off) el("why").textContent = reason(t, p); else choose(t, true); });
-      li.appendChild(b);
-      (min(t) < min("13:00") ? am : pm).appendChild(li);
-    });
-    if (!selected) el("why").textContent = mode === "hoy"
-      ? "Hoy la agenda no sabe de qué isla viene el paciente: todas las horas parecen iguales. Prueba las 8:00."
-      : "Solo se pueden elegir las horas con punto verde. Pulsa una hora tachada para ver por qué no sirve.";
-  }
-
-  function choose(t, byUser) {
-    selected = t;
-    document.querySelectorAll(".slot[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
-    const p = plan(t), ok = !!(p.ida && p.vuelta);
-    el("order").innerHTML = ORDER_EMPTY;
-    if (mode === "hoy" && !ok) {
-      el("why").textContent = `Agenda de hoy: cita a las ${t}. ${reason(t, p)} Coste para el SCS: hasta ${eur(NIGHT)} por una noche de Antonio y su acompañante.`;
-      el("sms").innerHTML = `<div class="bubble"><p>Antonio, su cita en el HUC: martes 17/11 a las <b class="num">${t}</b>.</p><p>Pida su bono de traslado y reserve el viaje en su agencia.</p></div>`;
-      el("order").innerHTML = `<p class="muted">Hoy no hay orden automática: el paciente pide el bono por su cuenta y llama a la agencia.</p>`;
-    } else {
-      el("why").textContent = (mode === "hoy" ? "Agenda de hoy, pero esta hora sí permite volver. " : "") + reason(t, p);
-      el("sms").innerHTML = `
-        <div class="bubble">
-          <p>Antonio, su cita en el HUC: martes 17/11 a las <b class="num">${t}</b>. Su plan del día:</p>
-          <ol class="pl">
-            <li><div class="pl-row"><b class="num">${p.ida.dep}</b>${icon("i-plane")}<span>Vuelo ${p.ida.n} La Palma → Tenerife Norte (llega ${p.ida.arr})</span></div><p class="pl-sub mt1">Guagua 020 y tranvía hasta el HUC</p></li>
-            <li class="pl-row"><b class="num">${t}</b>${icon("i-hosp")}<span>Cita</span></li>
-            <li class="pl-row"><b class="num">${p.vuelta.dep}</b>${icon("i-plane")}<span>Vuelo ${p.vuelta.n} Tenerife Norte → La Palma (llega ${p.vuelta.arr})</span></li>
-          </ol>
-          <p>Viaja con 1 acompañante. Esa noche duerme en casa.</p>
-        </div>
-        <div class="sms-actions" id="sms-actions">
-          <button class="btn" type="button" id="confirm">Confirmar</button>
-          <button class="linkbtn" type="button" id="change">Pedir cambio</button>
-        </div>`;
-      el("confirm").addEventListener("click", () => confirmar(t, p));
-      el("change").addEventListener("click", () => { el("why").textContent = "El paciente pide otra hora: la agenda vuelve a ofrecer solo horas con vuelta en el día."; });
+  // Zeitbalken aus data-Zeiten setzen (Achse 06–22, oder data-ax als Start)
+  $$('.fila').forEach(f => {
+    const a0 = +(f.dataset.ax || 6), x = t => X(t, a0);
+    const bar = $('.barra', f);
+    if (bar && f.dataset.a) { bar.style.setProperty('--a', x(f.dataset.a)); bar.style.setProperty('--w', (parseFloat(x(f.dataset.b)) - parseFloat(x(f.dataset.a))).toFixed(2) + '%'); }
+    if (f.dataset.b2) {
+      bar.style.setProperty('--w2', (parseFloat(x(f.dataset.b2)) - parseFloat(x(f.dataset.a))).toFixed(2) + '%');
+      const rc = $('.recorte', f); rc.style.setProperty('--r1', x(f.dataset.b2)); rc.style.setProperty('--rw', (parseFloat(x(f.dataset.b)) - parseFloat(x(f.dataset.b2))).toFixed(2) + '%');
     }
-    if (byUser && narrow.matches) el("sms-card").scrollIntoView({ block: "start", behavior: reduce.matches ? "auto" : "smooth" });
+    if (f.dataset.g1) { const p = $('.bus-pt', f); p.style.setProperty('--g1', x(f.dataset.g1)); p.style.setProperty('--g2', x(f.dataset.g2)); }
+    const pista = $('.pista', f);
+    (f.dataset.bus || '').split(' ').filter(Boolean).forEach(t => { const d = document.createElement('span'); d.className = 'bus-pt'; d.style.setProperty('--x', x(t)); d.title = t; pista.append(d); });
+    if (f.dataset.hbus) { const d = document.createElement('span'); d.className = 'bus-pt h'; d.style.setProperty('--x', x(f.dataset.hbus)); pista.append(d); }
+    const g = $('.gap', f); if (g) { g.style.setProperty('--a', x(g.dataset.a)); g.style.setProperty('--w', (parseFloat(x(g.dataset.b)) - parseFloat(x(g.dataset.a))).toFixed(2) + '%'); }
+    $$('.mk2', f).forEach(m => m.style.setProperty('--x', x(m.dataset.x)));
+  });
+
+  // 09: sieben Figuren mit Symbolen je Schritt
+  const P = '<svg class="cuerpo" viewBox="0 0 20 32" aria-hidden="true"><circle cx="10" cy="6" r="4.5"/><path d="M3 31v-9q0-8 7-8t7 8v9z"/></svg>';
+  const I = {
+    reloj: '<path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 8v4l3 2"/>',
+    mano: '<path d="M12 26V9"/><path d="M9 10V4.5a1.5 1.5 0 0 1 3 0V9M12 8V3.5a1.5 1.5 0 0 1 3 0V10M15 9V5.5a1.5 1.5 0 0 1 3 0v6c0 3-2 5-5 5"/>',
+    luna: '<path d="M15 3a9 9 0 1 0 6 14A7.5 7.5 0 0 1 15 3z"/>',
+    cal: '<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/><path class="tacha" d="M3 22L21 4"/>',
+    hoja: '<path d="M6 3h12v18H6z"/><path class="m" d="M9 8h6M9 12h6M9 16h4"/>',
+    preg: '<path d="M6 3h12v18H6z"/><path d="M9.6 9.2a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .9-1 1.8M12 16.6v.2"/>',
+    pila: '<path d="M7 5h12v16H7z"/><path d="M4 8v15h12M9 9h7M9 12h7M9 15h5"/>',
+    bolsa: '<path d="M3 8h18v12H3z"/><path d="M3 8l13-4 1 4M16 13h5v4h-5z"/>',
+  };
+  const ic = (cls, d, i, ok) => `<i class="ic ${cls}${ok ? ' ok' : ''}" style="--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>`;
+  $('#siete').innerHTML = Array.from({ length: 7 }, (_, i) => `<div class="p7">
+    <span class="slot">${ic('s0', I.reloj, i)}${i < 4 ? ic('s1' + (i < 3 ? ' baja' : ''), I.mano, i, i === 3) : ''}${ic('s2', I.luna, i)}${i < 6 ? ic('s5', I.bolsa, i) : ''}</span>
+    ${P}
+    <span class="slot">${ic('s3', i < 6 ? I.cal : I.cal.replace(/<path class="tacha"[^>]*>/, ''), i)}${ic('s4' + (i ? ' cae' : ''), i === 0 ? I.hoja : i < 5 ? I.preg : I.pila, i, i === 0)}</span>
+  </div>`).join('');
+  // 24: elf Figuren
+  $('#once').innerHTML = Array.from({ length: 11 }, (_, i) => `<svg viewBox="0 0 20 32" aria-hidden="true" style="--i:${i}"><circle cx="10" cy="6" r="4.5"/><path d="M3 31v-9q0-8 7-8t7 8v9z"/></svg>`).join('');
+  // Masa: 40.320 als dichte Fläche kleiner Figuren
+  const masa = $('#masa');
+  const fig = (g, x, y, k, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y + 2.5 * k, 1.6 * k, 0, 7); g.fill(); g.fillRect(x - 1.6 * k, y + 5 * k, 3.2 * k, 5 * k); };
+  // drop < 1: nur die sieben, von groß oben bis klein an ihrem Platz in der Menge
+  function drawMasa(upto = Infinity, drop = 1) {
+    const r = masa.getBoundingClientRect(), dpr = devicePixelRatio || 1, cw = innerWidth < 900 ? 7 : 9, ch = innerWidth < 900 ? 12 : 14;
+    masa.width = r.width * dpr; masa.height = r.height * dpr;
+    const g = masa.getContext('2d'); g.scale(dpr, dpr);
+    const cols = Math.floor(r.width / cw), rows = Math.floor(r.height / ch); let n = 0;
+    if (drop < 1) {
+      const e = drop * drop * (3 - 2 * drop), K = 5, gap = Math.min(r.width / 7, 64);
+      for (let i = 0; i < 7; i++) {
+        const x0 = gap * (i + .5), y0 = 4, x1 = (i % cols) * cw + cw / 2, y1 = Math.floor(i / cols) * ch;
+        fig(g, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, K + (1 - K) * e, '#0f5b95');
+      }
+      return;
+    }
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++, n++) {
+      if (n >= upto) return;
+      fig(g, x * cw + cw / 2, y * ch, 1, n < 7 ? '#0f5b95' : '#003366');
+    }
+  }
+  let masaOn = calm;
+  function runMasa() {
+    const t0 = performance.now(), H = 500, D = 900, G = 1600;
+    const step = t => {
+      const d = t - t0;
+      if (d < H + D) drawMasa(7, Math.max(0, (d - H) / D));
+      else drawMasa(7 + ((d - H - D) / G) ** 2.4 * 6000);
+      if (d < H + D + G) requestAnimationFrame(step); else drawMasa();
+    };
+    requestAnimationFrame(step);
   }
 
-  const conn = (f, from, to) => `<div>
-    <div class="conn-top"><span class="chip">${f.n}</span><span>${from} → ${to}</span></div>
-    <div class="conn-line"><span class="sr">Sale</span><b>${f.dep}</b><span class="conn-rail" aria-hidden="true"></span><span class="sr">llega</span><b>${f.arr}</b></div></div>`;
+  // Zählwerk: jede Ziffer ein senkrechter Streifen 0-9, mehrere Umdrehungen, rastet gestaffelt ein
+  const odos = $$('.odo').map(el => {
+    const txt = el.textContent.trim(), big = el.dataset.odo === 'big';
+    el.setAttribute('role', 'text'); el.setAttribute('aria-label', txt);
+    el.textContent = '';
+    const strips = [];
+    [...txt].forEach(ch => {
+      if (!/\d/.test(ch)) { const s = document.createElement('span'); s.className = 'sep'; s.textContent = ch; s.ariaHidden = 'true'; el.append(s); return; }
+      const d = document.createElement('span'), s = document.createElement('span');
+      d.className = 'd'; s.className = 's'; d.ariaHidden = 'true';
+      const i = strips.length, turns = big ? 1 + i : 1 + (i >> 1), n = turns * 10 + +ch;
+      for (let k = 0; k <= n + 1; k++) { const x = document.createElement('span'); x.textContent = k % 10; s.append(x); }
+      d.append(s); el.append(d); strips.push({ s, n, i });
+    });
+    const run = () => strips.forEach(({ s, n, i }) => {
+      const dur = big ? 1300 + i * 260 : 750 + i * 170;
+      s.animate([
+        { transform: 'translateY(0)', easing: 'cubic-bezier(.25,.6,.3,1)' },
+        { transform: `translateY(-${n + 0.14}em)`, offset: .9, easing: 'ease-in-out' },
+        { transform: `translateY(-${n}em)` }
+      ], { duration: dur, delay: i * 70, fill: 'forwards' });
+    });
+    if (calm) strips.forEach(({ s, n }) => s.style.transform = `translateY(-${n}em)`);
+    return { el, run, done: calm };
+  });
 
-  function confirmar(t, p) {
-    const ref = `SIM-${t.replace(":", "")}-17112026`;
-    el("sms-actions").outerHTML = `<p class="done">${icon("i-check")}Confirmado</p>`;
-    el("order").innerHTML = `
-      <article class="order" aria-labelledby="order-h">
-        <div class="order-head"><h3 id="order-h" tabindex="-1">Orden de reserva</h3><span class="tag tag-neutral">Simulación</span></div>
-        <p class="ref">${ref}</p>
-        <p class="small muted">Para la agencia que eligió el paciente.</p>
-        <div class="conns">${conn(p.ida, "La Palma", "Tenerife Norte")}${conn(p.vuelta, "Tenerife Norte", "La Palma")}</div>
-        <dl class="kv mt2">
-          <div><dt>Pasajeros</dt><dd>2: paciente y acompañante</dd></div>
-          <div><dt>Datos clínicos</dt><dd>Ninguno</dd></div>
-          <div><dt>Descuento residente</dt><dd>La agencia lo verifica de forma automática al emitir (sistema SARA)</dd></div>
-        </dl>
-        <details>
-          <summary>${icon("i-arrow")}Qué se envía y a quién</summary>
-          <dl class="kv">
-            <div><dt>Bono de traslado</dt><dd>Pedido automáticamente con la referencia del bono</dd></div>
-            <div><dt>Agencia</dt><dd>La que eligió el paciente (libre concurrencia)</dd></div>
-            <div><dt>Datos enviados</dt><dd>Nombre, DNI, municipio, trayecto y fecha</dd></div>
-            <div><dt>Si algo cambia</dt><dd>La agencia cambia el billete; el paciente no hace nada</dd></div>
-          </dl>
-        </details>
-      </article>`;
-    el("order-h").focus();
-    if (!confirmed.has(t + mode)) { confirmed.add(t + mode); nights += 1; }
-    renderStats();
+  // 23: Zählwerk, das nie einrastet. Dreht gut 4 s, dann bleibt das Fragezeichen (WCAG 2.2.2: keine Endlosbewegung)
+  const giro = $('#giro');
+  function runGiro() {
+    if (calm) return giro.classList.add('fin');
+    giro.insertAdjacentHTML('afterbegin', [0, 1, 2].map(() => `<span class="d" aria-hidden="true"><span class="s">${Array.from({ length: 30 }, (_, k) => `<span>${k % 10}</span>`).join('')}</span></span>`).join(''));
+    $$('.s', giro).forEach((s, i) => s.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-20em)' }], { duration: 700 + i * 200, iterations: 2 }));
+    setTimeout(() => giro.classList.add('fin'), 1900);
   }
 
-  function renderStats() {
-    el("n").textContent = String(nights);
-    el("eur").textContent = eur(nights * NIGHT);
+  // Faden: Abschnitte, Farbe wechselt an Knoten mit data-c
+  const svg = $('#hilo'), g = $('#trazos'), tip = $('#punta');
+  let segs = [], knots = [];
+  function build() {
+    const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight;
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    knots = $$('.nodo').filter(n => n.offsetParent || getComputedStyle(n).position === 'fixed');
+    document.documentElement.classList.add('mess');
+    const pts = knots.map(n => { const r = n.getBoundingClientRect(); n.y = r.top + r.height / 2 + scrollY; return [r.left + r.width / 2 + scrollX, n.y]; });
+    document.documentElement.classList.remove('mess');
+    const desk = innerWidth >= 900;
+    let cur = { c: 'marino', d: `M${pts[0][0]} ${pts[0][1] - 40}L${pts[0][0]} ${pts[0][1]}` };
+    segs = [cur];
+    for (let k = 1; k < pts.length; k++) {
+      const [x1, y1] = pts[k - 1], [x2, y2] = pts[k], h = (y2 - y1) / 2;
+      const sway = (k % 2 ? 1 : -1) * (desk ? 34 : 12) * Math.min(1, Math.abs(y2 - y1) / 200);
+      cur.d += `C${x1 + sway} ${y1 + h} ${x2 + sway} ${y2 - h} ${x2} ${y2}`;
+      const c = knots[k].dataset.c;
+      if (c && c !== cur.c) { cur = { c, d: `M${x2} ${y2}` }; segs.push(cur); }
+    }
+    g.innerHTML = '';
+    segs.forEach(s => {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', s.d); p.setAttribute('class', 'c-' + s.c); g.append(p);
+      s.p = p; s.L = p.getTotalLength(); p.style.strokeDasharray = s.L;
+      s.samples = [];
+      for (let l = 0; l <= s.L; l += 6) { const q = p.getPointAtLength(l); s.samples.push([l, q.x, q.y]); }
+      const q = p.getPointAtLength(s.L); s.samples.push([s.L, q.x, q.y]);
+    });
+    draw();
+  }
+  function draw() {
+    if (!segs.length) return;
+    const head = calm ? Infinity : scrollY + innerHeight * .62;
+    let tipP = segs[0].samples[0];
+    segs.forEach(s => {
+      let len = 0, p = null;
+      for (const q of s.samples) { if (q[2] > head) break; p = q; }
+      if (p) { len = p[0]; tipP = p; }
+      s.p.style.strokeDashoffset = s.L - len;
+    });
+    tip.setAttribute('cx', tipP[1]); tip.setAttribute('cy', tipP[2]);
+    knots.forEach(n => n.classList.toggle('on', n.y <= head + 1));
   }
 
-  function setMode(m) {
-    mode = m; selected = null;
-    el("mode-hoy").setAttribute("aria-pressed", String(m === "hoy"));
-    el("mode-cv").setAttribute("aria-pressed", String(m === "cv"));
-    el("sms").innerHTML = `<p class="muted">Elige una hora en la agenda.</p>`;
-    el("order").innerHTML = ORDER_EMPTY;
-    renderSlots();
-  }
-  el("mode-hoy").addEventListener("click", () => setMode("hoy"));
-  el("mode-cv").addEventListener("click", () => setMode("cv"));
+  // Zeilen: Auftauchen und Zählwerk, wenn sie die Lesehöhe kreuzen
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const r = e.target.closest('.row');
+    r.classList.add('on');
+    odos.forEach(o => { if (!o.done && r.contains(o.el) && !o.el.closest('.pin')) { o.done = true; o.run(); } });
+    if (r.contains(masa) && !masaOn) { masaOn = true; runMasa(); }
+    if (r.contains(giro)) runGiro();
+  }), { rootMargin: '0px 0px -25% 0px' });
+  $$('.row').forEach(r => calm ? (r.classList.add('on'), r.contains(giro) && runGiro()) : io.observe(r.querySelector('.odo') || r));
 
-  renderSlots(); renderStats(); choose("10:30", false);
+  // Sticky-Momente: Schritt wechselt, wenn sein Abschnitt die Bildschirmmitte kreuzt
+  const hooks = {};
+  const sio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const st = e.target, pin = st.closest('.pin'), i = [...st.parentNode.children].indexOf(st);
+    setStep(pin, i);
+  }), { rootMargin: '-50% 0px -50% 0px' });
+  function setStep(pin, i) {
+    if (pin._s === i) return; pin._s = i;
+    const n = +pin.dataset.n;
+    for (let k = 0; k < n; k++) { pin.classList.toggle('st-' + k, k <= i); pin.classList.toggle('at-' + k, k === i); }
+    $$('[data-s]', pin).forEach(el => el.classList.toggle('act', +el.dataset.s === i));
+    runPinOdos(pin);
+    hooks[pin.id]?.(pin, i);
+  }
+  // Zählwerk im Sticky-Moment: erst rollen, wenn der Moment im Bild ist, dann je Schritt
+  function runPinOdos(pin) {
+    if (!pin._seen) return;
+    odos.forEach(o => { if (!o.done && pin.contains(o.el)) { const s = o.el.closest('[data-s]'); if (!s || +s.dataset.s === pin._s) { o.done = true; o.run(); } } });
+  }
+  const pio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; pio.unobserve(e.target);
+    const pin = e.target.closest('.pin'); pin._seen = true; runPinOdos(pin);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  $$('.pin').forEach(pin => { setStep(pin, 0); $$('.step', pin).forEach(s => sio.observe(s)); pio.observe($('.txts', pin) || pin); });
+
+  // 13: Algoritmo, an den Scrollweg gebunden: Begriffe fliegen in den Kasten, dann Fenster, dann Versand ans Krankenhaus
+  const algo = $('#algo'), m15 = $('#m15'), motor = $('.motor', algo), salida = $('.salida', algo), envio = $('.envio', algo), vbar = $('.vbar', algo);
+  const fchips = $$('.factores .chip', algo);
+  const cl = v => Math.max(0, Math.min(1, v));
+  const pos = el => { let x = 0, y = 0; for (let e = el; e && e !== algo; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x + el.offsetWidth / 2, y + el.offsetHeight / 2]; };
+  const cs = $('.cables .cs', algo), f1 = $('.cables .f1', algo), f2 = $('.cables .f2', algo);
+  function aimChips() {
+    const [mx, my] = pos(motor);
+    cs.innerHTML = fchips.map(c => { const [x, y] = pos(c); c._dx = mx - x; c._dy = my - y; return `<path class="c" d="M${x} ${y}L${mx} ${my}"/>`; }).join('');
+    fchips.forEach((c, i) => c._line = cs.children[i]);
+    // Pfeile: Kasten zur Ventana, Ventana zum Krankenhaus
+    const desk = false, [sx, sy] = pos(salida), [ex, ey] = pos(envio);
+    const mw = motor.offsetWidth / 2, mh = motor.offsetHeight / 2, sw = salida.offsetWidth / 2, sh = salida.offsetHeight / 2, eh = envio.offsetHeight / 2;
+    f1.setAttribute('d', `M${mx} ${my + mh + 4}L${mx} ${sy - sh - 6}`);
+    f2.setAttribute('d', desk ? `M${sx - sw + 30} ${sy + sh + 4}L${sx - sw + 30} ${ey - eh - 6}` : `M${mx - mw + 30} ${sy + sh + 4}L${mx - mw + 30} ${ey - eh - 6}`);
+  }
+  function drawAlgo() {
+    if (calm) { algo.classList.add('on'); return; }
+    const r = m15.getBoundingClientRect(), p = cl(-r.top / (r.height - innerHeight));
+    fchips.forEach((c, i) => {
+      const e = cl((p - .17 - i * .025) / .2) ** 2;
+      c.style.translate = `${c._dx * e}px ${c._dy * e}px`; c.style.scale = 1 - .5 * e; c.style.opacity = 1 - e * e;
+      if (c._line) c._line.style.opacity = 1 - e;
+    });
+    algo.classList.toggle('fluye', p > .02 && p < .6);
+    f1.style.opacity = cl((p - .42) / .06); f2.style.opacity = cl((p - .6) / .06);
+    algo.classList.toggle('on', p > .42);
+    salida.style.setProperty('--o', cl((p - .42) / .06));
+    vbar.style.setProperty('--b', cl((p - .44) / .12));
+    envio.style.setProperty('--e', cl((p - .62) / .1));
+  }
+
+  let raf = 0;
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); drawAlgo(); }); }, { passive: true });
+  addEventListener('resize', () => { build(); aimChips(); drawAlgo(); if (masaOn) drawMasa(); });
+  aimChips(); drawAlgo();
+  document.fonts.ready.then(() => { aimChips(); drawAlgo(); });
+  if (calm) drawMasa();
+  document.fonts.ready.then(build);
+  build();
 })();
 </script>
-
 </body>
 </html>
