@@ -81,6 +81,12 @@ html:not(.js) .nodo{display:none}
 .kopf .lead{font:600 clamp(1.3rem,5vw,1.7rem)/1.25 var(--text);color:var(--tinta);margin-top:1rem}
 .kopf .intro{font:400 clamp(1.1rem,3.6vw,1.3rem)/1.4 var(--text);color:var(--tinta);margin-top:1.1rem;max-width:38ch;text-wrap:pretty}
 .kopf .peq{margin-top:1.4rem;color:var(--marino);font-weight:700}
+.video-box{margin-top:2rem;max-width:44rem}
+.video-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 1rem;margin-bottom:.55rem}
+.video-top span{font:700 1.05rem/1.2 var(--disp);color:var(--marino);letter-spacing:.01em}
+.video-top a{font:600 .95rem/1.2 var(--text);color:var(--azul);text-underline-offset:.2em}
+.video-wrap{position:relative;width:100%;aspect-ratio:16/9;border:1.6px solid var(--marino);background:var(--marino)}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 .persona{flex-direction:row;align-items:flex-end;gap:1.2rem;flex-wrap:wrap;justify-content:flex-start;align-content:center}
 .carmen{width:118px}
@@ -643,6 +649,15 @@ html:not(.js) .lazo path,html:not(.js) .casa3 .linea,html:not(.js) .hilos path{s
     <p class="lead">Ir al médico y dormir en casa.</p>
     <p class="intro">Para que quien vive en una isla no capitalina pueda ir a su cita médica en Tenerife o Gran Canaria y volver a casa el mismo día.</p>
     <p class="peq">Propuesta ganadora · Reto Archipiélago 2026</p>
+    <div class="video-box">
+      <div class="video-top">
+        <span>Ver el vídeo (4 min)</span>
+        <a href="https://youtu.be/I3NuEoowvL0" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
+      </div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube-nocookie.com/embed/I3NuEoowvL0?rel=0" title="Cita con vuelta — Volver a casa el mismo día" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+    </div>
     <span class="nodo"></span>
   </header>
 
